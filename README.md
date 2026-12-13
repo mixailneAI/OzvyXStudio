@@ -19,7 +19,7 @@ cargo run -p ozvyx-studio
 
 ## Browser UI preview
 
-Open `index.html` directly in a modern browser to inspect and interact with the editor layout without compiling Bevy. The browser preview includes the scene viewport, primitive creation, hierarchy, Inspector, editor/console panels, local autosave, JSON project import/export, and basic undo/redo.
+Open `index.html` directly in a modern browser to inspect and interact with the editor layout without compiling Bevy. The browser preview includes a syntax-colored Lua editor, keyboard-resizable panels, primitive creation, hierarchy, Inspector, drag-and-drop assets, editor/console panels, local autosave, JSON project import/export, and basic undo/redo.
 
 On narrow portrait screens, the preview automatically rotates its layout to landscape.
 

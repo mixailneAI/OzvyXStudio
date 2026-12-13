@@ -43,7 +43,7 @@
     .toolbar select { height: 30px; min-width: 100px; }
     .build-status { display: flex; align-items: center; gap: 6px; color: #a7b0be; font-size: 11px; padding: 0 7px; white-space: nowrap; }
     .dot { width: 7px; height: 7px; border-radius: 99px; background: var(--green); box-shadow: 0 0 8px #67d9a177; }
-    .workspace { min-height: 0; display: grid; grid-template-columns: 248px minmax(280px,1fr) 292px; }
+    .workspace { min-height: 0; display: grid; grid-template-columns: var(--left-width,252px) 5px minmax(280px,1fr) 5px var(--right-width,306px); }
     .left-column { display: grid; grid-template-rows: minmax(220px, 1fr) minmax(190px, .75fr); min-height: 0; background: var(--panel); border-right: 1px solid var(--line); }
     .pane { min-height: 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--line); }
     .pane-heading { height: 35px; min-height: 35px; display: flex; align-items: center; gap: 7px; padding: 0 10px; text-transform: uppercase; letter-spacing: .75px; font-size: 10px; font-weight: 700; color: #aeb6c5; }
@@ -116,7 +116,7 @@
     .menu button { width: 100%; text-align: left; border: 0; background: transparent; }
     .menu button:hover { background: #303746; }
     @media (max-width: 1020px) {
-      .workspace { grid-template-columns: 205px minmax(280px,1fr) 245px; }
+      .workspace { grid-template-columns: minmax(190px,var(--left-width,205px)) 5px minmax(280px,1fr) 5px minmax(230px,var(--right-width,245px)); }
       .center { grid-template-rows: 34px minmax(0,1fr) 200px; }
       .toolbar { gap: 5px; }
       .project-name { display: none; }
@@ -137,6 +137,194 @@
         transform-origin: top left;
       }
       .center { grid-template-rows: 34px minmax(0,1fr) 150px; }
+    }
+    :root {
+      --bg: #0e1117;
+      --panel: #171b23;
+      --panel-2: #202633;
+      --line: #2a303c;
+      --muted: #929cad;
+      --text: #edf1f8;
+      --blue: #79b4ff;
+      --blue-dark: #233d5d;
+      --green: #6ee0ad;
+    }
+    body { background: #0e1117; }
+    button { border-radius: 6px; transition: background .14s, border-color .14s, color .14s, transform .14s; }
+    button:active { transform: translateY(1px); }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .tree-row:focus-visible {
+      outline: 2px solid #78b4ff;
+      outline-offset: 2px;
+    }
+    .app { grid-template-rows: 54px minmax(0,1fr) 27px; }
+    .toolbar {
+      gap: 9px;
+      padding: 0 15px;
+      background: linear-gradient(180deg,#1b2029,#171b23);
+      border-bottom-color: #303746;
+      box-shadow: 0 3px 14px #0002;
+      z-index: 2;
+    }
+    .brand { gap: 10px; padding-right: 14px; font-size: 15px; letter-spacing: -.45px; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(145deg,#8fc7ff 3%,#8194ff 56%,#b090ff);
+      box-shadow: 0 2px 12px #658bff55, inset 0 1px #ffffff80;
+    }
+    .project-name { border-left: 1px solid #343a47; padding-left: 14px; color: #d3dae5; font-weight: 550; }
+    .toolbar button { height: 32px; padding: 0 11px; font-size: 12px; font-weight: 550; }
+    .toolbar button.primary {
+      background: linear-gradient(180deg,#3787e2,#2869b7);
+      border-color: #4a93e9;
+      box-shadow: 0 2px 10px #2878d344, inset 0 1px #ffffff30;
+    }
+    .toolbar button.primary:hover { background: linear-gradient(180deg,#4798f2,#3379ca); }
+    .toolbar #stop { color: #f0c1c4; }
+    .toolbar #export { color: #a4afbf; background: #1a1f28; }
+    .toolbar #export:disabled { opacity: .7; }
+    .build-status { padding: 0 5px 0 9px; font-size: 10px; letter-spacing: .7px; font-weight: 700; }
+    .dot { width: 8px; height: 8px; box-shadow: 0 0 0 3px #67d9a11c, 0 0 12px #67d9a177; }
+    .workspace { grid-template-columns: var(--left-width,252px) 5px minmax(280px,1fr) 5px var(--right-width,306px); }
+    .left-column, .inspector { background: #171b23; }
+    .left-column { border-right-color: #303643; }
+    .inspector { border-left-color: #303643; }
+    .pane { border-bottom-color: #2b303a; }
+    .pane-heading {
+      height: 39px; min-height: 39px; padding: 0 13px;
+      color: #c1c9d6; font-size: 10px; letter-spacing: .9px;
+      background: linear-gradient(90deg,#1b2029,#191d25);
+    }
+    .pane-heading > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+    .pane-heading > span:first-child::before {
+      content: ""; width: 6px; height: 6px; border-radius: 2px;
+      background: #78b4ff; box-shadow: 0 0 8px #78b4ff80;
+    }
+    .pane-heading button { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 5px; }
+    .search { margin: 8px 10px 6px; width: calc(100% - 20px); height: 31px; padding-left: 10px; background: #11151c; border-color: #303746; }
+    .tree { padding: 5px 8px 10px; }
+    .tree-row { position: relative; gap: 8px; height: 32px; padding: 0 9px; margin: 2px 0; color: #c6cedb; font-size: 12px; }
+    .tree-row:hover { background: #222936; }
+    .tree-row.selected { background: linear-gradient(90deg,#273d59,#223145); color: #eff6ff; box-shadow: inset 2px 0 #75b4ff, inset 0 0 0 1px #3a526e; }
+    .tree-chevron { font-size: 12px; width: 11px; }
+    .tree-icon { width: 18px; font-size: 12px; }
+    .tree-tools { gap: 6px; padding: 9px 10px 11px; background: #151920; border-top-color: #2a3039; }
+    .tree-tools button { flex: 1 0 43%; min-height: 29px; padding: 4px 8px; font-size: 11px; color: #c3cedd; background: #202631; }
+    .tree-tools button:hover { color: #e7f2ff; background: #29394e; border-color: #3e5b7d; }
+    .asset-content { padding: 11px; }
+    .asset-drop {
+      min-height: 104px; border-color: #46536a; border-radius: 8px;
+      background: radial-gradient(ellipse at 50% 0%,#202c3c,#151a22 76%);
+      transition: border-color .15s, background .15s, transform .15s;
+      font-size: 11px;
+    }
+    .asset-drop:hover, .asset-drop.drag-over { border-color: #7ab8ff; background: #1c2a3c; }
+    .asset-drop strong { font-size: 12px; }
+    .asset-item { min-height: 31px; padding: 7px 9px; background: #1d232d; border: 1px solid #282f3a; }
+    .center { grid-template-rows: 39px minmax(0,1fr) 238px; background: #10141b; }
+    .viewport-toolbar, .editor-tabs { gap: 7px; padding: 0 13px; background: #1a1e27; border-bottom-color: #2a303c; }
+    .viewport-toolbar button { min-height: 27px; padding: 4px 10px; background: #202631; color: #bcc6d5; border-color: #303846; }
+    .viewport-toolbar button:hover { background: #293342; }
+    .viewport-toolbar button.active { background: #263d59; color: #c5e0ff; border-color: #4d719a; box-shadow: inset 0 1px #ffffff0b; }
+    .viewport-label { color: #c4cfde; font-size: 10px; letter-spacing: .8px; }
+    kbd {
+      margin-left: 4px; padding: 1px 4px; border: 1px solid #495466;
+      border-radius: 3px; color: #aeb9ca; background: #171c24;
+      font: 9px ui-monospace, monospace;
+    }
+    .viewport-help { color: #8d99aa; font-size: 10px; }
+    .viewport {
+      background:
+        radial-gradient(ellipse at 50% 45%,#202a38 0%,#171d27 52%,#11151c 100%);
+    }
+    .viewport::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg,#ffffff06,transparent 22%,transparent 80%,#070a1080);
+    }
+    .viewport-hud {
+      top: 13px; left: 14px; padding: 7px 9px;
+      border: 1px solid #ffffff12; border-radius: 6px;
+      background: #111722c9; color: #a4afbf; font-size: 10px;
+      backdrop-filter: blur(8px);
+    }
+    .axis-widget { top: 14px; right: 17px; width: 54px; height: 54px; }
+    .editor { border-top-color: #313947; background: #141820; }
+    .editor-tabs { min-height: 38px; height: 38px; }
+    .tab { height: 38px; padding: 0 13px; font-size: 12px; }
+    .tab.active { color: #dcecff; border-bottom-width: 2px; }
+    .editor-meta { color: #9aa5b5; font-size: 10px; }
+    .code-area { grid-template-columns: 48px 1fr; }
+    .line-numbers { padding: 11px 10px 10px 0; color: #677489; background: #12161d; font-size: 12px; }
+    .code-editor { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #141820; }
+    .code-editor pre, #script {
+      position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+      padding: 11px 14px; border: 0; border-radius: 0;
+      font: 12px/21px "SFMono-Regular", Consolas, monospace;
+      letter-spacing: 0; tab-size: 2; white-space: pre-wrap; overflow-wrap: break-word;
+    }
+    .code-editor pre { overflow: hidden; pointer-events: none; color: #dce5f2; }
+    .code-editor pre code { font: inherit; }
+    #script {
+      z-index: 1; resize: none; overflow: auto; outline: none;
+      background: transparent !important; color: transparent !important;
+      -webkit-text-fill-color: transparent; caret-color: #edf4ff;
+      scrollbar-color: #424d5e transparent;
+    }
+    #script::selection { background: #5276a177; }
+    .syntax-keyword { color: #c792ea; }
+    .syntax-literal { color: #f2a66f; }
+    .syntax-string { color: #b7d88e; }
+    .syntax-number { color: #efbd78; }
+    .syntax-comment { color: #7e8999; font-style: italic; }
+    .syntax-api { color: #83c8ed; }
+    .console { padding: 10px 14px; }
+    .inspector { position: relative; overflow: auto; }
+    .inspector .pane-heading { position: sticky; top: 0; z-index: 1; }
+    .entity-name { margin: 12px 12px 14px; width: calc(100% - 24px); height: 36px; padding: 7px 10px; background: #11151c; font-size: 13px; font-weight: 600; }
+    .section { border-top-color: #2a303a; }
+    .section-head { height: 39px; padding: 0 13px; font-size: 12px; }
+    .section-body { padding: 3px 12px 13px; }
+    .axis-row { grid-template-columns: 56px repeat(3,minmax(0,1fr)); gap: 6px; margin: 7px 0; }
+    .axis-label { font-size: 11px; }
+    .axis-input { height: 30px; border-radius: 5px; background: #11151c; font-size: 11px; }
+    .component-info { color: #929eaf; font-size: 11px; }
+    .add-component { margin: 13px 12px; min-height: 34px; color: #c4d4e8; background: #202a38; border-color: #354458; }
+    .add-component:hover { background: #293b53; border-color: #52749b; }
+    .component-menu {
+      position: absolute; z-index: 6; right: 12px;
+      width: 205px; padding: 6px; border: 1px solid #3b4658; border-radius: 8px;
+      background: #202631; box-shadow: 0 12px 32px #0009;
+    }
+    .component-menu[hidden] { display: none; }
+    .component-menu button { display: flex; width: 100%; align-items: center; gap: 9px; border: 0; background: transparent; text-align: left; }
+    .component-menu button:hover { background: #2d3848; }
+    .component-menu small { margin-left: auto; color: #8793a5; }
+    .statusbar {
+      gap: 17px; padding: 0 13px; background: #171b23; border-top-color: #2d3440;
+      font-size: 10px;
+    }
+    .status-good { color: #77dfb0; }
+    .preview-banner { right: 14px; bottom: 36px; background: #1c2532e8; border-color: #39485e; color: #b6c8df; }
+    .toast { padding: 9px 15px; border-radius: 8px; }
+    .empty { color: #98a4b5; }
+    .panel-splitter {
+      position: relative; z-index: 3; cursor: col-resize; touch-action: none;
+      background: #202630; transition: background .12s, box-shadow .12s;
+    }
+    .panel-splitter::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 1px; width: 3px;
+      border-radius: 2px; background: transparent;
+    }
+    .panel-splitter:hover, .panel-splitter.dragging { background: #293648; box-shadow: 0 0 12px #78b4ff22; }
+    .panel-splitter:hover::after, .panel-splitter.dragging::after { background: #78b4ff; }
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: minmax(190px,var(--left-width,205px)) 5px minmax(280px,1fr) 5px minmax(230px,var(--right-width,245px)); }
+    }
+    @media (max-width: 900px) and (max-height: 600px), (orientation: portrait) and (max-width: 700px) {
+      .center { grid-template-rows: 34px minmax(0,1fr) 142px; }
+      .editor-tabs, .tab { height: 34px; min-height: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
   </style>
 </head>
@@ -178,6 +366,7 @@
           </div>
         </section>
       </aside>
+      <div class="panel-splitter" data-splitter="left" role="separator" aria-label="Resize hierarchy and asset panels" aria-orientation="vertical" aria-valuenow="252" tabindex="0"></div>
       <section class="center">
         <div class="viewport-toolbar">
           <span class="viewport-label">3D VIEWPORT</span>
@@ -193,19 +382,28 @@
         </div>
         <section class="editor">
           <div class="editor-tabs"><div id="code-tab" class="tab active">⌘ Code</div><div id="console-tab" class="tab">▤ Console <span id="console-count"></span></div><span class="editor-meta">Lua · UTF-8</span></div>
-          <div id="code-view" class="code-area"><div id="line-numbers" class="line-numbers">1</div><textarea id="script" spellcheck="false" aria-label="Lua source editor">local speed = 2.0
+          <div id="code-view" class="code-area"><div id="line-numbers" class="line-numbers">1</div><div class="code-editor"><pre id="highlight" aria-hidden="true"><code></code></pre><textarea id="script" spellcheck="false" wrap="soft" aria-label="Lua source editor">local speed = 2.0
 
 function update(dt)
   -- Move the selected entity using the shared OzvyX API
   local position = ozvyx.scene.get_position("Cube")
   ozvyx.scene.set_position("Cube", position.x + speed * dt, position.y, position.z)
-end</textarea></div>
+end</textarea></div></div>
           <div id="console-view" class="console" hidden></div>
         </section>
       </section>
+      <div class="panel-splitter" data-splitter="right" role="separator" aria-label="Resize Inspector panel" aria-orientation="vertical" aria-valuenow="306" tabindex="0"></div>
       <aside class="inspector">
-        <div class="pane-heading"><span>Inspector</span><span class="spacer"></span><button id="inspector-menu" class="icon-button" title="Inspector options">⋯</button></div>
+        <div class="pane-heading"><span>Inspector</span><span class="spacer"></span></div>
         <div id="inspector-content"></div>
+        <div id="component-menu" class="component-menu" role="menu" hidden>
+        <button role="menuitem" data-component-choice="Script">⌘ Script <small>Lua</small></button>
+        <button role="menuitem" data-component-choice="Collider">⬡ Collider</button>
+        <button role="menuitem" data-component-choice="RigidBody">◉ Rigid Body</button>
+        <button role="menuitem" data-component-choice="Light">☼ Light</button>
+        <button role="menuitem" data-component-choice="Camera">▣ Camera</button>
+        <button role="menuitem" data-component-choice="AudioSource">♫ Audio Source</button>
+        </div>
       </aside>
     </section>
     <footer class="statusbar"><span class="status-good">● Scene saved</span><span>Lua</span><span>Entities: <b id="footer-count">2</b></span><span class="spacer"></span><span>Preview mode</span><span>1280 × 800</span></footer>
@@ -579,15 +777,33 @@ end</textarea></div>
       }
 
       function showComponentMenu() {
-        const options = ["Script", "Collider", "RigidBody", "Light", "Camera", "AudioSource"];
-        const value = window.prompt(`Add component:\n${options.join(", ")}`, "Script");
-        if (!value) return;
-        const normalized = options.find((option) => option.toLowerCase() === value.trim().toLowerCase());
-        if (!normalized) { notify("Unknown component"); return; }
+        const menu = $("#component-menu");
+        const inspector = $(".inspector");
+        const anchor = $("#add-component").getBoundingClientRect();
+        const panel = inspector.getBoundingClientRect();
+        const menuHeight = 6 * 34 + 12;
+        const top = Math.min(
+          anchor.bottom - panel.top + inspector.scrollTop + 4,
+          inspector.clientHeight - menuHeight - 8 + inspector.scrollTop
+        );
+        menu.style.top = `${Math.max(42, top)}px`;
+        menu.hidden = false;
+        menu.querySelector("button")?.focus();
+      }
+
+      function addComponent(component) {
         const item = entity();
         if (!item) return;
-        if (item.components.includes(normalized)) { notify("Component already exists"); return; }
-        commit(); item.components.push(normalized); renderInspector(); log(`Added ${normalized} to ${item.name}`);
+        if (item.components.includes(component)) {
+          notify("Component already exists");
+          $("#component-menu").hidden = true;
+          return;
+        }
+        commit();
+        item.components.push(component);
+        $("#component-menu").hidden = true;
+        renderInspector();
+        log(`Added ${component} to ${item.name}`);
       }
 
       function escapeHtml(value) {
@@ -632,11 +848,96 @@ end</textarea></div>
       function addAssetFiles(files) {
         for (const file of files) {
           const type = file.name.split(".").pop().toLowerCase();
+          if (!["gltf","glb","png","jpg","jpeg","wav","ogg"].includes(type)) {
+            log(`Unsupported asset type: ${file.name}`, "error");
+            continue;
+          }
           const item = document.createElement("div");
           item.className = "asset-item";
           item.innerHTML = `<span>${["png","jpg","jpeg"].includes(type) ? "▧" : ["wav","ogg"].includes(type) ? "♫" : "◈"}</span><span>${escapeHtml(file.name)}</span><span>${formatBytes(file.size)}</span>`;
           $("#asset-list").append(item);
-          log(`Imported asset preview: ${file.name}`);
+          log(`Added ${file.name} to the browser preview asset list.`);
+        }
+      }
+
+      function syncLineNumbers() {
+        $("#line-numbers").textContent = Array.from(
+          { length: $("#script").value.split("\n").length },
+          (_, index) => index + 1
+        ).join("\n");
+      }
+
+      function renderHighlightedCode() {
+        const code = $("#script").value;
+        const tokenPattern = /--[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b(?:local|function|return|end|if|then|else|elseif|for|while|do|break|repeat|until|and|or|not|in)\b|\b(?:true|false|nil)\b|\b(?:ozvyx|scene|input|physics|audio|time|events)\b/g;
+        let output = "";
+        let cursor = 0;
+        for (const match of code.matchAll(tokenPattern)) {
+          const token = match[0];
+          const start = match.index;
+          output += escapeHtml(code.slice(cursor, start));
+          const className = token.startsWith("--") ? "syntax-comment"
+            : token.startsWith('"') || token.startsWith("'") ? "syntax-string"
+            : /^\d/.test(token) ? "syntax-number"
+            : /^(?:true|false|nil)$/.test(token) ? "syntax-literal"
+            : /^(?:ozvyx|scene|input|physics|audio|time|events)$/.test(token) ? "syntax-api"
+            : "syntax-keyword";
+          output += `<span class="${className}">${escapeHtml(token)}</span>`;
+          cursor = start + token.length;
+        }
+        output += escapeHtml(code.slice(cursor));
+        $("#highlight code").innerHTML = output + (code.endsWith("\n") ? " " : "");
+      }
+
+      function syncCodeScroll() {
+        $("#highlight").scrollTop = $("#script").scrollTop;
+        $("#highlight").scrollLeft = $("#script").scrollLeft;
+        $("#line-numbers").scrollTop = $("#script").scrollTop;
+      }
+
+      function installPanelSplitters() {
+        const workspace = $(".workspace");
+        const app = $(".app");
+        for (const splitter of document.querySelectorAll(".panel-splitter")) {
+          const side = splitter.dataset.splitter;
+          let start = null;
+          const coordinate = (event) => getComputedStyle(app).transform === "none" ? event.clientX : event.clientY;
+          splitter.addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+            splitter.setPointerCapture(event.pointerId);
+            splitter.classList.add("dragging");
+            start = {
+              coordinate: coordinate(event),
+              width: side === "left" ? parseFloat(getComputedStyle(workspace).gridTemplateColumns.split(" ")[0]) : parseFloat(getComputedStyle(workspace).gridTemplateColumns.split(" ").at(-1))
+            };
+          });
+          splitter.addEventListener("pointermove", (event) => {
+            if (!start) return;
+            const delta = coordinate(event) - start.coordinate;
+            const remainingForCenter = workspace.clientWidth - 10 - 280;
+            const width = side === "left"
+              ? Math.max(190, Math.min(420, Math.min(remainingForCenter - 230, start.width + delta)))
+              : Math.max(230, Math.min(430, Math.min(remainingForCenter - 190, start.width - delta)));
+            workspace.style.setProperty(side === "left" ? "--left-width" : "--right-width", `${width}px`);
+            splitter.setAttribute("aria-valuenow", String(Math.round(width)));
+          });
+          const finish = () => {
+            start = null;
+            splitter.classList.remove("dragging");
+            draw();
+          };
+          splitter.addEventListener("pointerup", finish);
+          splitter.addEventListener("pointercancel", finish);
+          splitter.addEventListener("keydown", (event) => {
+            if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+            event.preventDefault();
+            const width = parseFloat(getComputedStyle(workspace).gridTemplateColumns.split(" ")[side === "left" ? 0 : 4]);
+            const direction = event.key === "ArrowRight" ? 1 : -1;
+            const next = Math.max(side === "left" ? 190 : 230, Math.min(side === "left" ? 420 : 430, width + direction * (side === "left" ? 10 : -10)));
+            workspace.style.setProperty(side === "left" ? "--left-width" : "--right-width", `${next}px`);
+            splitter.setAttribute("aria-valuenow", String(next));
+            draw();
+          });
         }
       }
 
@@ -679,9 +980,27 @@ end</textarea></div>
       $("#search").addEventListener("input", renderHierarchy);
       $("#asset-input").addEventListener("change", (event) => { addAssetFiles(event.target.files); event.target.value = ""; });
       $("#import-assets").addEventListener("click", () => $("#asset-input").click());
+      document.querySelectorAll("[data-component-choice]").forEach((button) => {
+        button.addEventListener("click", () => addComponent(button.dataset.componentChoice));
+      });
+      const assetDrop = $(".asset-drop");
+      for (const eventName of ["dragenter", "dragover"]) {
+        assetDrop.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          assetDrop.classList.add("drag-over");
+        });
+      }
+      for (const eventName of ["dragleave", "drop"]) {
+        assetDrop.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          assetDrop.classList.remove("drag-over");
+        });
+      }
+      assetDrop.addEventListener("drop", (event) => addAssetFiles(event.dataTransfer.files));
       $("#code-tab").addEventListener("click", () => { $("#code-tab").classList.add("active"); $("#console-tab").classList.remove("active"); $("#code-view").hidden = false; $("#console-view").hidden = true; });
       $("#console-tab").addEventListener("click", () => { $("#console-tab").classList.add("active"); $("#code-tab").classList.remove("active"); $("#code-view").hidden = true; $("#console-view").hidden = false; renderConsole(); });
-      $("#script").addEventListener("input", () => { $("#line-numbers").textContent = Array.from({length: $("#script").value.split("\n").length}, (_,i) => i+1).join("\n"); saveLocal(); });
+      $("#script").addEventListener("input", () => { syncLineNumbers(); renderHighlightedCode(); saveLocal(); });
+      $("#script").addEventListener("scroll", syncCodeScroll);
       $("#script").addEventListener("keydown", (event) => {
         if (event.key === "Tab") {
           event.preventDefault();
@@ -699,6 +1018,16 @@ end</textarea></div>
       window.addEventListener("resize", draw);
       window.addEventListener("keydown", (event) => {
         if (event.target.matches("input,textarea,select")) return;
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+          event.preventDefault();
+          saveProject();
+          return;
+        }
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "o") {
+          event.preventDefault();
+          $("#project-file").click();
+          return;
+        }
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") { event.preventDefault(); event.shiftKey ? redo() : undo(); return; }
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "y") { event.preventDefault(); redo(); return; }
         if (event.key === "Delete" || event.key === "Backspace") deleteSelected();
@@ -709,6 +1038,10 @@ end</textarea></div>
       });
       document.addEventListener("pointerdown", (event) => {
         if (!event.target.closest("#add-menu") && !event.target.closest("#add-entity")) $("#add-menu").style.display = "none";
+        if (!event.target.closest("#component-menu") && !event.target.closest("#add-component")) $("#component-menu").hidden = true;
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") $("#component-menu").hidden = true;
       });
 
       function animate(now) {
@@ -726,6 +1059,9 @@ end</textarea></div>
       restoreLocal();
       if (!project.entities.some((item) => item.id === selectedId)) selectedId = project.entities[0]?.id || null;
       renderAll();
+      installPanelSplitters();
+      syncLineNumbers();
+      renderHighlightedCode();
       renderConsole();
       requestAnimationFrame(animate);
     })();
