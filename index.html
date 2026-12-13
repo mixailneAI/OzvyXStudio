@@ -121,6 +121,23 @@
       .toolbar { gap: 5px; }
       .project-name { display: none; }
     }
+    @media (max-width: 900px) and (max-height: 600px), (orientation: portrait) and (max-width: 700px) {
+      body { min-width: 0; min-height: 0; }
+      .center { grid-template-rows: 34px minmax(0,1fr) 150px; }
+      .left-column { grid-template-rows: minmax(0,1.1fr) minmax(0,.9fr); }
+    }
+    @media (orientation: portrait) and (max-width: 700px) {
+      .app {
+        position: fixed;
+        top: 0;
+        left: 100vw;
+        width: 100vh;
+        height: 100vw;
+        transform: rotate(90deg);
+        transform-origin: top left;
+      }
+      .center { grid-template-rows: 34px minmax(0,1fr) 150px; }
+    }
   </style>
 </head>
 <body>

@@ -21,4 +21,6 @@ cargo run -p ozvyx-studio
 
 Open `index.html` directly in a modern browser to inspect and interact with the editor layout without compiling Bevy. The browser preview includes the scene viewport, primitive creation, hierarchy, Inspector, editor/console panels, local autosave, JSON project import/export, and basic undo/redo.
 
+On narrow portrait screens, the preview automatically rotates its layout to landscape.
+
 The browser page is a visual preview, not the game runtime: Lua execution, native `.ozvyx` archives, and Android APK builds are provided by the Rust app and later build stages.
