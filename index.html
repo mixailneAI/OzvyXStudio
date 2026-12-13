@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <link rel="icon" href="data:,">
+  <title>OzvyX Studio — Browser Preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111318;
+      --panel: #191c23;
+      --panel-2: #20242d;
+      --line: #2b303b;
+      --muted: #8992a3;
+      --text: #e8ebf2;
+      --blue: #6da9ff;
+      --blue-dark: #253b5b;
+      --green: #67d9a1;
+      --orange: #e7ae68;
+      --red: #f27b82;
+      font: 13px/1.4 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; width: 100vw; height: 100vh; min-width: 860px; min-height: 580px; overflow: hidden; background: var(--bg); color: var(--text); }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { border: 1px solid var(--line); background: #222630; border-radius: 5px; padding: 6px 9px; cursor: pointer; transition: background .12s, border .12s; }
+    button:hover { background: #2c3240; border-color: #444c5d; }
+    button:disabled { opacity: .45; cursor: default; }
+    button.primary { color: #ddecff; background: #254a78; border-color: #3b70ac; }
+    button.primary:hover { background: #2e5b91; }
+    button.active { background: var(--blue-dark); color: #b8d7ff; border-color: #4874a9; }
+    input, textarea, select { outline: none; background: #12151b; border: 1px solid #303643; border-radius: 4px; padding: 6px 7px; }
+    input:focus, textarea:focus, select:focus { border-color: #5485bf; }
+    .app { display: grid; grid-template-rows: 46px 1fr 25px; width: 100%; height: 100%; }
+    .toolbar { display: flex; align-items: center; gap: 8px; padding: 0 11px; background: #181a20; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 8px; padding-right: 11px; font-size: 15px; font-weight: 750; letter-spacing: -.3px; white-space: nowrap; }
+    .brand-mark { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 7px; background: linear-gradient(140deg,#6ca9ff,#8d7cff); color: #101725; font-size: 16px; }
+    .project-name { font-size: 12px; color: #abb2c0; padding-left: 8px; }
+    .toolbar-spacer { flex: 1; }
+    .toolbar button { height: 30px; }
+    .toolbar select { height: 30px; min-width: 100px; }
+    .build-status { display: flex; align-items: center; gap: 6px; color: #a7b0be; font-size: 11px; padding: 0 7px; white-space: nowrap; }
+    .dot { width: 7px; height: 7px; border-radius: 99px; background: var(--green); box-shadow: 0 0 8px #67d9a177; }
+    .workspace { min-height: 0; display: grid; grid-template-columns: 248px minmax(280px,1fr) 292px; }
+    .left-column { display: grid; grid-template-rows: minmax(220px, 1fr) minmax(190px, .75fr); min-height: 0; background: var(--panel); border-right: 1px solid var(--line); }
+    .pane { min-height: 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--line); }
+    .pane-heading { height: 35px; min-height: 35px; display: flex; align-items: center; gap: 7px; padding: 0 10px; text-transform: uppercase; letter-spacing: .75px; font-size: 10px; font-weight: 700; color: #aeb6c5; }
+    .pane-heading .spacer { flex: 1; }
+    .icon-button { border: 0; background: transparent; padding: 3px 5px; color: #9ba5b6; }
+    .search { margin: 0 9px 7px; width: calc(100% - 18px); font-size: 12px; }
+    .tree { padding: 3px 7px 8px; overflow: auto; }
+    .tree-row { display: flex; align-items: center; gap: 7px; height: 27px; padding: 0 7px; border-radius: 4px; cursor: pointer; color: #c9cfda; user-select: none; }
+    .tree-row:hover { background: #222630; }
+    .tree-row.selected { background: #283c58; color: #e5f1ff; }
+    .tree-chevron { color: #7d8798; font-size: 10px; width: 9px; }
+    .tree-icon { width: 16px; color: #85b7ff; text-align: center; }
+    .tree-icon.light { color: #f2c56e; }
+    .tree-icon.camera { color: #a39cff; }
+    .tree-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tree-tools { display: flex; gap: 5px; padding: 7px 9px 9px; flex-wrap: wrap; border-top: 1px solid #262a34; }
+    .tree-tools button { padding: 4px 7px; font-size: 11px; }
+    .asset-content { overflow: auto; padding: 9px; }
+    .asset-drop { display: grid; place-items: center; min-height: 98px; text-align: center; color: #8993a3; border: 1px dashed #424957; border-radius: 6px; background: #15181e; padding: 12px; }
+    .asset-drop strong { display: block; color: #c4ccd9; font-weight: 550; margin-bottom: 3px; }
+    .asset-list { display: flex; flex-direction: column; gap: 4px; padding-top: 9px; }
+    .asset-item { display: flex; align-items: center; gap: 8px; padding: 6px 7px; color: #bac2d0; border-radius: 4px; background: #20232b; font-size: 11px; }
+    .asset-item span:last-child { color: #727d8f; margin-left: auto; }
+    .center { min-width: 0; min-height: 0; display: grid; grid-template-rows: 34px minmax(0,1fr) 224px; background: #101319; }
+    .viewport-toolbar, .editor-tabs { display: flex; align-items: center; gap: 6px; padding: 0 9px; background: #191c23; border-bottom: 1px solid var(--line); }
+    .viewport-toolbar button { font-size: 11px; padding: 4px 8px; }
+    .viewport-label { color: #aeb6c5; font-size: 11px; font-weight: 650; margin-right: 6px; }
+    .viewport-help { color: #747e8f; font-size: 10px; margin-left: auto; }
+    .viewport { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 46%, #202632 0%, #171b24 55%, #12151c 100%); }
+    #scene { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+    .viewport-hud { pointer-events: none; position: absolute; top: 11px; left: 12px; color: #8993a3; font-size: 10px; text-shadow: 0 1px 3px #000; }
+    .viewport-hud span { color: #c9d2e0; }
+    .axis-widget { position: absolute; top: 13px; right: 16px; width: 50px; height: 50px; opacity: .9; }
+    .axis-widget svg { width: 100%; height: 100%; overflow: visible; }
+    .editor { min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); background: #15171e; }
+    .editor-tabs { height: 34px; min-height: 34px; }
+    .tab { height: 34px; display: flex; align-items: center; padding: 0 12px; color: #8791a1; border-bottom: 2px solid transparent; cursor: pointer; font-size: 11px; }
+    .tab.active { color: #e0e6f0; border-bottom-color: var(--blue); }
+    .editor-meta { margin-left: auto; color: #768092; font-size: 10px; }
+    .code-area { flex: 1; min-height: 0; display: grid; grid-template-columns: 39px 1fr; overflow: hidden; }
+    .line-numbers { padding: 10px 8px 10px 0; text-align: right; white-space: pre; overflow: hidden; color: #525c6b; background: #14161c; font: 12px/20px "SFMono-Regular", Consolas, monospace; user-select: none; }
+    #script { width: 100%; height: 100%; min-height: 0; resize: none; border: 0; border-radius: 0; padding: 10px 12px; background: #15171e; color: #d9e1ec; font: 12px/20px "SFMono-Regular", Consolas, monospace; tab-size: 2; }
+    .console { flex: 1; min-height: 0; overflow: auto; padding: 9px 12px; font: 11px/19px "SFMono-Regular", Consolas, monospace; }
+    .console-line { color: #aeb7c5; }
+    .console-line.error { color: #ff858b; }
+    .console-line.warn { color: #e8bc78; }
+    .inspector { min-height: 0; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); overflow: auto; }
+    .inspector-title { padding: 12px 12px 9px; font-size: 14px; font-weight: 650; }
+    .entity-name { margin: 0 10px 11px; width: calc(100% - 20px); }
+    .section { border-top: 1px solid var(--line); }
+    .section-head { height: 34px; display: flex; align-items: center; gap: 7px; padding: 0 11px; color: #c2c9d5; font-size: 11px; font-weight: 650; }
+    .section-head .spacer { flex: 1; }
+    .section-body { padding: 1px 10px 11px; }
+    .axis-row { display: grid; grid-template-columns: 47px repeat(3, 1fr); align-items: center; gap: 5px; margin: 6px 0; }
+    .axis-label { color: #929cad; font-size: 10px; }
+    .axis-input { min-width: 0; width: 100%; height: 27px; padding: 4px 5px; text-align: center; font: 11px "SFMono-Regular", Consolas, monospace; }
+    .axis-input.x { border-left: 2px solid #e37b81; }
+    .axis-input.y { border-left: 2px solid #71c991; }
+    .axis-input.z { border-left: 2px solid #6ba9ed; }
+    .component-info { color: #828c9d; font-size: 11px; padding: 4px 0 0; }
+    .add-component { margin: 10px; color: #bac8dc; }
+    .statusbar { display: flex; align-items: center; gap: 15px; padding: 0 9px; background: #1b1e25; border-top: 1px solid #2c303a; color: #8490a2; font-size: 10px; }
+    .statusbar .spacer { flex: 1; }
+    .status-good { color: #71d5a1; }
+    .toast { position: fixed; bottom: 39px; left: 50%; transform: translate(-50%, 10px); opacity: 0; pointer-events: none; background: #2a3240; border: 1px solid #424e61; color: #e5edf8; padding: 8px 13px; border-radius: 6px; box-shadow: 0 8px 30px #0007; transition: .2s; z-index: 20; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .empty { color: #7f8999; padding: 14px; font-size: 11px; }
+    .preview-banner { position: fixed; right: 14px; bottom: 34px; z-index: 3; color: #9aa8bb; background: #202631dd; border: 1px solid #343d4c; border-radius: 5px; padding: 5px 8px; font-size: 10px; pointer-events: none; }
+    .menu { position: fixed; z-index: 10; background: #20242d; border: 1px solid #3b424f; padding: 5px; border-radius: 6px; box-shadow: 0 10px 30px #0009; display: none; min-width: 130px; }
+    .menu button { width: 100%; text-align: left; border: 0; background: transparent; }
+    .menu button:hover { background: #303746; }
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: 205px minmax(280px,1fr) 245px; }
+      .center { grid-template-rows: 34px minmax(0,1fr) 200px; }
+      .toolbar { gap: 5px; }
+      .project-name { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="toolbar">
+      <div class="brand"><span class="brand-mark">◇</span><span>OzvyX Studio</span></div>
+      <span class="project-name">Untitled Game <span style="color:#687385">/</span> Scene</span>
+      <button id="play" class="primary" title="Play preview">▶ Play</button>
+      <button id="pause" title="Pause preview">Ⅱ Pause</button>
+      <button id="stop" title="Stop and restore scene">■ Stop</button>
+      <span style="width:1px;height:20px;background:var(--line);margin:0 2px"></span>
+      <label for="language" style="color:#8490a2;font-size:11px">Project script</label>
+      <select id="language" aria-label="Project script language"><option>Lua</option></select>
+      <div class="toolbar-spacer"></div>
+      <button id="undo" title="Undo (Ctrl+Z)">↶</button>
+      <button id="redo" title="Redo (Ctrl+Y)">↷</button>
+      <button id="save">Save</button>
+      <button id="load">Load</button>
+      <button id="export" disabled title="APK export is built by the native Rust/Android toolchain in Stage 3">APK · Native build</button>
+      <div class="build-status"><span class="dot"></span><span id="state-label">READY</span></div>
+    </header>
+    <section class="workspace">
+      <aside class="left-column">
+        <section class="pane">
+          <div class="pane-heading"><span>Hierarchy</span><span class="spacer"></span><button class="icon-button" id="add-entity" title="Add primitive">＋</button><button class="icon-button" id="delete-entity" title="Delete selected">⌫</button></div>
+          <input id="search" class="search" type="search" placeholder="⌕  Search entities">
+          <div id="hierarchy" class="tree" role="tree"></div>
+          <div class="tree-tools">
+            <button data-create="Box">＋ Box</button><button data-create="Sphere">＋ Sphere</button><button data-create="Cylinder">＋ Cylinder</button><button data-create="Plane">＋ Plane</button>
+          </div>
+        </section>
+        <section class="pane">
+          <div class="pane-heading"><span>Assets</span><span class="spacer"></span><button class="icon-button" id="import-assets" title="Import asset files">＋</button></div>
+          <div class="asset-content">
+            <label class="asset-drop" for="asset-input"><span><strong>Drop files or click to import</strong>glTF · PNG · JPG · WAV · OGG</span></label>
+            <input id="asset-input" type="file" accept=".gltf,.glb,.png,.jpg,.jpeg,.wav,.ogg" multiple hidden>
+            <div class="asset-list" id="asset-list"><div class="asset-item"><span>▧</span><span>Starter Scene</span><span>scene</span></div></div>
+          </div>
+        </section>
+      </aside>
+      <section class="center">
+        <div class="viewport-toolbar">
+          <span class="viewport-label">3D VIEWPORT</span>
+          <button class="tool active" data-tool="translate" title="Translate (W)">↔ Move <kbd>W</kbd></button>
+          <button class="tool" data-tool="rotate" title="Rotate (E)">⟳ Rotate <kbd>E</kbd></button>
+          <button class="tool" data-tool="scale" title="Scale (R)">⤢ Scale <kbd>R</kbd></button>
+          <span class="viewport-help">Right-drag orbit · Middle-drag pan · Wheel zoom</span>
+        </div>
+        <div class="viewport" id="viewport">
+          <canvas id="scene" aria-label="Interactive 3D scene preview"></canvas>
+          <div class="viewport-hud">Perspective&nbsp; <span>▾</span><br><span id="object-count">2 objects</span></div>
+          <div class="axis-widget" aria-hidden="true"><svg viewBox="0 0 50 50"><line x1="25" y1="25" x2="43" y2="25" stroke="#e37b81" stroke-width="2"/><text x="44" y="28" fill="#e37b81" font-size="9">X</text><line x1="25" y1="25" x2="25" y2="6" stroke="#71c991" stroke-width="2"/><text x="22" y="8" fill="#71c991" font-size="9">Y</text><line x1="25" y1="25" x2="13" y2="37" stroke="#6ba9ed" stroke-width="2"/><text x="7" y="44" fill="#6ba9ed" font-size="9">Z</text><circle cx="25" cy="25" r="2.5" fill="#d5dce7"/></svg></div>
+        </div>
+        <section class="editor">
+          <div class="editor-tabs"><div id="code-tab" class="tab active">⌘ Code</div><div id="console-tab" class="tab">▤ Console <span id="console-count"></span></div><span class="editor-meta">Lua · UTF-8</span></div>
+          <div id="code-view" class="code-area"><div id="line-numbers" class="line-numbers">1</div><textarea id="script" spellcheck="false" aria-label="Lua source editor">local speed = 2.0
+
+function update(dt)
+  -- Move the selected entity using the shared OzvyX API
+  local position = ozvyx.scene.get_position("Cube")
+  ozvyx.scene.set_position("Cube", position.x + speed * dt, position.y, position.z)
+end</textarea></div>
+          <div id="console-view" class="console" hidden></div>
+        </section>
+      </section>
+      <aside class="inspector">
+        <div class="pane-heading"><span>Inspector</span><span class="spacer"></span><button id="inspector-menu" class="icon-button" title="Inspector options">⋯</button></div>
+        <div id="inspector-content"></div>
+      </aside>
+    </section>
+    <footer class="statusbar"><span class="status-good">● Scene saved</span><span>Lua</span><span>Entities: <b id="footer-count">2</b></span><span class="spacer"></span><span>Preview mode</span><span>1280 × 800</span></footer>
+  </main>
+  <div class="preview-banner">Browser UI preview · Lua runs in native Rust app</div>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="add-menu" class="menu"><button data-create="Box">Box</button><button data-create="Sphere">Sphere</button><button data-create="Cylinder">Cylinder</button><button data-create="Plane">Plane</button></div>
+  <input id="project-file" type="file" accept=".json,application/json" hidden>
+  <script>
+    (() => {
+      "use strict";
+      const $ = (selector) => document.querySelector(selector);
+      const canvas = $("#scene");
+      const ctx = canvas.getContext("2d");
+      const initialProject = () => ({
+        name: "Untitled Game",
+        scriptLanguage: "lua",
+        entities: [
+          { id: "cube", name: "Cube", kind: "Box", parentId: null, pos: [0, 0.6, 0], rot: [0, 0, 0], scale: [1, 1, 1], components: ["Mesh", "Script"] },
+          { id: "ground", name: "Ground", kind: "Plane", parentId: null, pos: [0, -0.02, 0], rot: [0, 0, 0], scale: [7, 1, 7], components: ["Mesh"] },
+          { id: "light", name: "Sun", kind: "Light", parentId: null, pos: [-3, 5, 2], rot: [0, 0, 0], scale: [1, 1, 1], components: ["Light"] },
+          { id: "camera", name: "Camera", kind: "Camera", parentId: null, pos: [5, 4, 7], rot: [0, 0, 0], scale: [1, 1, 1], components: ["Camera"] }
+        ]
+      });
+      let project = initialProject();
+      let selectedId = "cube";
+      let tool = "translate";
+      let playing = false;
+      let paused = false;
+      let snapshot = null;
+      let orbit = { yaw: -0.68, pitch: 0.48, zoom: 1, panX: 0, panY: 0 };
+      let drag = null;
+      let history = [];
+      let future = [];
+      let consoleEntries = [{ kind: "info", text: "OzvyX Studio browser preview ready." }];
+      let toastTimer;
+      let lastFrame = 0;
+      const colors = { Box: "#5b98ed", Sphere: "#7e9ef3", Cylinder: "#50b9aa", Plane: "#596779", Light: "#f0c767", Camera: "#9b8cff" };
+      const entity = () => project.entities.find((item) => item.id === selectedId);
+
+      function notify(text) {
+        const toast = $("#toast");
+        toast.textContent = text;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+      }
+
+      function log(text, kind = "info") {
+        consoleEntries.push({ text, kind });
+        if (consoleEntries.length > 300) consoleEntries.shift();
+        renderConsole();
+      }
+
+      function commit() {
+        history.push(JSON.stringify(project));
+        if (history.length > 80) history.shift();
+        future = [];
+        queueMicrotask(saveLocal);
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem("ozvyx-preview-project", JSON.stringify(project));
+          $(".status-good").textContent = "● Scene saved";
+        } catch (error) {
+          $(".status-good").textContent = "● Save unavailable";
+          log(`Autosave failed: ${error.message}`, "error");
+        }
+      }
+
+      function setTool(next) {
+        tool = next;
+        document.querySelectorAll(".tool").forEach((button) => button.classList.toggle("active", button.dataset.tool === tool));
+      }
+
+      function draw() {
+        const bounds = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.max(1, Math.round(bounds.width * dpr));
+        const height = Math.max(1, Math.round(bounds.height * dpr));
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = bounds.width, h = bounds.height;
+        ctx.clearRect(0, 0, w, h);
+        const bg = ctx.createRadialGradient(w * .5, h * .48, 10, w * .5, h * .48, Math.max(w, h) * .68);
+        bg.addColorStop(0, "#202631");
+        bg.addColorStop(1, "#151820");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+        const center = { x: w * .5 + orbit.panX, y: h * .55 + orbit.panY };
+        const scale = Math.min(w, h) * .078 * orbit.zoom;
+        const projectPoint = (x, y, z) => {
+          const cy = Math.cos(orbit.yaw), sy = Math.sin(orbit.yaw);
+          const cp = Math.cos(orbit.pitch), sp = Math.sin(orbit.pitch);
+          const rx = x * cy - z * sy;
+          const rz = x * sy + z * cy;
+          const ry = y * cp - rz * sp;
+          const depth = y * sp + rz * cp;
+          const factor = 12 / (12 + depth * .13);
+          return { x: center.x + rx * scale * factor, y: center.y - ry * scale * factor, depth };
+        };
+        const gridColor = "#424957";
+        for (let i = -10; i <= 10; i++) {
+          const major = i === 0;
+          ctx.strokeStyle = major ? "#727d8d" : gridColor;
+          ctx.globalAlpha = major ? .78 : .4;
+          ctx.lineWidth = major ? 1.15 : .7;
+          let a = projectPoint(-10, 0, i), b = projectPoint(10, 0, i);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          a = projectPoint(i, 0, -10); b = projectPoint(i, 0, 10);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        const visible = project.entities.filter((item) => item.kind !== "Light" && item.kind !== "Camera");
+        const ordered = visible.slice().sort((a, b) => projectPoint(0, a.pos[1], a.pos[2]).depth - projectPoint(0, b.pos[1], b.pos[2]).depth);
+        for (const item of ordered) {
+          if (item.kind === "Plane") continue;
+          drawPrimitive(item, projectPoint, scale, item.id === selectedId);
+        }
+        const selected = entity();
+        if (selected && selected.kind !== "Plane" && selected.kind !== "Light" && selected.kind !== "Camera") drawGizmo(selected, projectPoint, scale);
+        drawLightAndCamera(projectPoint);
+        $("#object-count").textContent = `${project.entities.length} objects`;
+        $("#footer-count").textContent = String(project.entities.length);
+      }
+
+      function drawPrimitive(item, projectPoint, unit, selected) {
+        const [x, y, z] = item.pos;
+        const [sx, sy, sz] = item.scale;
+        const points = [
+          [-.5,-.5,-.5],[.5,-.5,-.5],[.5,.5,-.5],[-.5,.5,-.5],
+          [-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]
+        ].map(([px,py,pz]) => projectPoint(x + px*sx, y + py*sy, z + pz*sz));
+        const faces = [[0,1,2,3, "#6b9ce1"],[4,5,6,7,"#4678bd"],[0,4,7,3,"#3d669f"],[1,5,6,2,"#83b1f1"],[3,2,6,7,"#5c8ed1"],[0,1,5,4,"#527fb7"]];
+        for (const face of faces) {
+          ctx.beginPath();
+          face.slice(0,4).forEach((index, point) => {
+            const p = points[index];
+            if (point === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+          ctx.fillStyle = face[4];
+          ctx.fill();
+          ctx.strokeStyle = selected ? "#a9d2ff" : "#10151e";
+          ctx.lineWidth = selected ? 1.35 : .8;
+          ctx.stroke();
+        }
+        if (selected) {
+          const top = points.slice(0,4);
+          ctx.save();
+          ctx.setLineDash([4,3]);
+          ctx.strokeStyle = "#83b9ff";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          top.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+        }
+        item._screen = { x: projectPoint(x,y,z).x, y: projectPoint(x,y,z).y, radius: Math.max(18, unit * Math.max(sx,sy,sz) * .8) };
+      }
+
+      function drawGizmo(item, projectPoint, unit) {
+        const origin = projectPoint(item.pos[0], item.pos[1], item.pos[2]);
+        const len = Math.max(35, unit * .85);
+        const axes = [
+          { dx: len, dy: 8, color: "#ec727a", label: "X" },
+          { dx: 0, dy: -len, color: "#72d195", label: "Y" },
+          { dx: -len*.67, dy: len*.48, color: "#6da9ff", label: "Z" }
+        ];
+        for (const axis of axes) {
+          ctx.strokeStyle = axis.color; ctx.fillStyle = axis.color; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(origin.x, origin.y); ctx.lineTo(origin.x+axis.dx, origin.y+axis.dy); ctx.stroke();
+          const angle = Math.atan2(axis.dy, axis.dx);
+          ctx.beginPath(); ctx.moveTo(origin.x+axis.dx, origin.y+axis.dy);
+          ctx.lineTo(origin.x+axis.dx-8*Math.cos(angle-.4), origin.y+axis.dy-8*Math.sin(angle-.4));
+          ctx.lineTo(origin.x+axis.dx-8*Math.cos(angle+.4), origin.y+axis.dy-8*Math.sin(angle+.4)); ctx.closePath(); ctx.fill();
+          ctx.font = "10px system-ui"; ctx.fillText(axis.label, origin.x+axis.dx+4, origin.y+axis.dy+3);
+        }
+      }
+
+      function drawLightAndCamera(projectPoint) {
+        for (const item of project.entities.filter((e) => ["Light","Camera"].includes(e.kind))) {
+          const p = projectPoint(...item.pos);
+          ctx.fillStyle = item.kind === "Light" ? "#f0c767" : "#a89bff";
+          ctx.globalAlpha = .9;
+          ctx.beginPath(); ctx.arc(p.x,p.y,5,0,Math.PI*2); ctx.fill();
+          ctx.font = "10px system-ui"; ctx.fillText(item.name, p.x+8, p.y+3);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function renderHierarchy() {
+        const root = $("#hierarchy");
+        const term = $("#search").value.trim().toLowerCase();
+        const rows = project.entities.filter((item) => !term || item.name.toLowerCase().includes(term));
+        if (!rows.length) { root.innerHTML = '<div class="empty">No matching entities</div>'; return; }
+        root.innerHTML = rows.map((item) => {
+          const icon = item.kind === "Light" ? "☼" : item.kind === "Camera" ? "◉" : item.kind === "Plane" ? "▱" : "◆";
+          const iconClass = item.kind === "Light" ? "light" : item.kind === "Camera" ? "camera" : "";
+          return `<div class="tree-row${item.id === selectedId ? " selected" : ""}" role="treeitem" tabindex="0" data-id="${escapeHtml(item.id)}"><span class="tree-chevron">›</span><span class="tree-icon ${iconClass}">${icon}</span><span class="tree-name">${escapeHtml(item.name)}</span></div>`;
+        }).join("");
+        root.querySelectorAll(".tree-row").forEach((row) => {
+          row.addEventListener("click", () => selectEntity(row.dataset.id));
+          row.addEventListener("keydown", (event) => { if (event.key === "Enter") selectEntity(row.dataset.id); });
+        });
+      }
+
+      function renderInspector() {
+        const target = $("#inspector-content");
+        const item = entity();
+        if (!item) {
+          target.innerHTML = '<div class="empty">Select an entity to inspect its components.</div>';
+          return;
+        }
+        target.innerHTML = `
+          <input class="entity-name" id="entity-name" aria-label="Entity name" value="${escapeHtml(item.name)}">
+          <section class="section"><div class="section-head"><span>⌗</span><span>Transform</span><span class="spacer"></span><span style="color:#788394">⌄</span></div>
+            <div class="section-body">
+              ${axisRow("Position", "pos", item.pos)}
+              ${axisRow("Rotation", "rot", item.rot)}
+              ${axisRow("Scale", "scale", item.scale)}
+            </div>
+          </section>
+          ${item.components.map((component) => `<section class="section"><div class="section-head"><span>${component === "Mesh" ? "◇" : component === "Script" ? "⌘" : "◉"}</span><span>${component === "Mesh" ? `Mesh · ${item.kind}` : component}</span><span class="spacer"></span><button class="icon-button remove-component" data-component="${component}" title="Remove component">×</button></div>
+            <div class="section-body"><div class="component-info">${component === "Mesh" ? "Primitive mesh · Default material" : component === "Script" ? 'Language: Lua · Source in Code panel' : "Component enabled"}</div></div></section>`).join("")}
+          <button id="add-component" class="add-component">＋ Add Component</button>
+        `;
+        $("#entity-name").addEventListener("change", (event) => {
+          commit(); item.name = event.target.value.trim() || "Entity"; renderHierarchy(); draw();
+        });
+        target.querySelectorAll("[data-axis]").forEach((input) => {
+          input.addEventListener("change", () => {
+            commit();
+            item[input.dataset.axis][Number(input.dataset.index)] = Number(input.value) || 0;
+            draw();
+          });
+        });
+        target.querySelectorAll(".remove-component").forEach((button) => {
+          button.addEventListener("click", () => {
+            commit();
+            item.components = item.components.filter((component) => component !== button.dataset.component);
+            renderInspector();
+          });
+        });
+        $("#add-component").addEventListener("click", showComponentMenu);
+      }
+
+      function axisRow(label, key, values) {
+        const inputs = values.map((value, index) => `<input class="axis-input ${"xyz"[index]}" type="number" step="${key === "rot" ? 5 : .1}" value="${Number(value.toFixed(2))}" data-axis="${key}" data-index="${index}" aria-label="${label} ${"XYZ"[index]}">`).join("");
+        return `<div class="axis-row"><span class="axis-label">${label}</span>${inputs}</div>`;
+      }
+
+      function renderConsole() {
+        $("#console-count").textContent = consoleEntries.filter((entry) => entry.kind === "error").length ? "●" : "";
+        $("#console-view").innerHTML = consoleEntries.map((entry) => `<div class="console-line ${entry.kind === "error" ? "error" : entry.kind === "warn" ? "warn" : ""}">${escapeHtml(entry.text)}</div>`).join("");
+        $("#console-view").scrollTop = $("#console-view").scrollHeight;
+      }
+
+      function selectEntity(id) {
+        selectedId = id;
+        renderHierarchy();
+        renderInspector();
+        draw();
+      }
+
+      function createEntity(kind) {
+        commit();
+        const id = `entity-${Date.now()}-${Math.random().toString(16).slice(2,6)}`;
+        const name = kind === "Box" ? "Box" : kind;
+        const component = kind === "Light" || kind === "Camera" ? kind : "Mesh";
+        const created = { id, name, kind, parentId: null, pos: [0, .6, 0], rot: [0,0,0], scale: kind === "Plane" ? [3,1,3] : [1,1,1], components: [component] };
+        project.entities.unshift(created);
+        selectedId = id;
+        renderAll();
+        log(`Created ${name}`);
+      }
+
+      function deleteSelected() {
+        const item = entity();
+        if (!item) return;
+        commit();
+        project.entities = project.entities.filter((candidate) => candidate.id !== selectedId);
+        selectedId = project.entities[0]?.id || null;
+        renderAll();
+        log(`Deleted ${item.name}`);
+      }
+
+      function renderAll() { renderHierarchy(); renderInspector(); draw(); }
+
+      function undo() {
+        const previous = history.pop();
+        if (!previous) { notify("Nothing to undo"); return; }
+        future.push(JSON.stringify(project));
+        project = JSON.parse(previous);
+        selectedId = project.entities[0]?.id || null;
+        saveLocal(); renderAll(); log("Undo");
+      }
+
+      function redo() {
+        const next = future.pop();
+        if (!next) { notify("Nothing to redo"); return; }
+        history.push(JSON.stringify(project));
+        project = JSON.parse(next);
+        selectedId = project.entities[0]?.id || null;
+        saveLocal(); renderAll(); log("Redo");
+      }
+
+      function startPlay() {
+        if (playing) return;
+        snapshot = JSON.stringify(project);
+        playing = true; paused = false;
+        $("#state-label").textContent = "PREVIEW";
+        $("#play").classList.add("active");
+        log("Preview started. Lua execution is handled by the native Rust runtime.");
+        notify("Preview started");
+      }
+
+      function stopPlay() {
+        if (!playing) return;
+        project = JSON.parse(snapshot);
+        snapshot = null; playing = false; paused = false;
+        $("#state-label").textContent = "READY";
+        $("#play").classList.remove("active");
+        $("#pause").classList.remove("active");
+        renderAll(); log("Preview stopped — scene restored."); notify("Scene restored");
+      }
+
+      function saveProject() {
+        const blob = new Blob([JSON.stringify(project, null, 2)], { type: "application/json" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `${project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "project"}.ozvyx.json`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        saveLocal(); log("Project JSON downloaded. Native app saves the full .ozvyx bundle."); notify("Project saved");
+      }
+
+      function loadProject(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result));
+            if (!data || !Array.isArray(data.entities)) throw new Error("Missing entities array");
+            commit();
+            project = { name: data.name || "Imported Project", scriptLanguage: data.scriptLanguage || "lua", entities: data.entities.map((item) => ({
+              id: String(item.id || `entity-${Date.now()}-${Math.random()}`),
+              name: String(item.name || "Entity"),
+              kind: ["Box","Sphere","Cylinder","Plane","Light","Camera"].includes(item.kind) ? item.kind : "Box",
+              parentId: item.parentId || item.parent_id || null,
+              pos: Array.isArray(item.pos) ? item.pos : item.transform?.pos || [0,.6,0],
+              rot: Array.isArray(item.rot) ? item.rot : item.transform?.rot || [0,0,0],
+              scale: Array.isArray(item.scale) ? item.scale : item.transform?.scale || [1,1,1],
+              components: Array.isArray(item.components) ? item.components.map((component) => typeof component === "string" ? component : component.type || "Mesh") : ["Mesh"]
+            })) };
+            selectedId = project.entities[0]?.id || null;
+            saveLocal(); renderAll(); log(`Loaded ${file.name}`); notify("Project loaded");
+          } catch (error) { log(`Could not load project: ${error.message}`, "error"); notify("Invalid project file"); }
+        };
+        reader.onerror = () => log(`Could not read project: ${reader.error?.message || "unknown error"}`, "error");
+        reader.readAsText(file);
+      }
+
+      function showAddMenu() {
+        const menu = $("#add-menu"), button = $("#add-entity").getBoundingClientRect();
+        menu.style.left = `${button.left}px`; menu.style.top = `${button.bottom+4}px`; menu.style.display = "block";
+      }
+
+      function showComponentMenu() {
+        const options = ["Script", "Collider", "RigidBody", "Light", "Camera", "AudioSource"];
+        const value = window.prompt(`Add component:\n${options.join(", ")}`, "Script");
+        if (!value) return;
+        const normalized = options.find((option) => option.toLowerCase() === value.trim().toLowerCase());
+        if (!normalized) { notify("Unknown component"); return; }
+        const item = entity();
+        if (!item) return;
+        if (item.components.includes(normalized)) { notify("Component already exists"); return; }
+        commit(); item.components.push(normalized); renderInspector(); log(`Added ${normalized} to ${item.name}`);
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
+      }
+
+      function canvasPointerDown(event) {
+        canvas.setPointerCapture(event.pointerId);
+        const item = entity();
+        const rect = canvas.getBoundingClientRect();
+        if (event.button === 2) {
+          drag = { mode: "orbit", x: event.clientX, y: event.clientY };
+        } else if (event.button === 1 || event.shiftKey) {
+          drag = { mode: "pan", x: event.clientX, y: event.clientY };
+        } else if (item && event.button === 0 && item._screen && Math.hypot(event.clientX - rect.left - item._screen.x, event.clientY - rect.top - item._screen.y) < item._screen.radius + 22) {
+          commit();
+          drag = { mode: "move", x: event.clientX, y: event.clientY, before: item.pos.slice() };
+        } else if (event.button === 0) {
+          const nearest = project.entities.filter((candidate) => candidate._screen).sort((a,b) => Math.hypot(event.clientX-rect.left-a._screen.x,event.clientY-rect.top-a._screen.y)-Math.hypot(event.clientX-rect.left-b._screen.x,event.clientY-rect.top-b._screen.y))[0];
+          if (nearest && Math.hypot(event.clientX-rect.left-nearest._screen.x,event.clientY-rect.top-nearest._screen.y) < nearest._screen.radius+20) selectEntity(nearest.id);
+        }
+      }
+
+      function canvasPointerMove(event) {
+        if (!drag) return;
+        const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+        if (drag.mode === "orbit") {
+          orbit.yaw += dx * .008; orbit.pitch = Math.max(-1.35, Math.min(1.35, orbit.pitch + dy * .006));
+        } else if (drag.mode === "pan") {
+          orbit.panX += dx; orbit.panY += dy;
+        } else if (drag.mode === "move") {
+          const item = entity(); if (!item) return;
+          if (tool === "translate") { item.pos[0] = drag.before[0] + dx*.014; item.pos[1] = Math.max(-3, drag.before[1] - dy*.014); }
+          else if (tool === "rotate") item.rot[1] = drag.before[1] + dx*.75;
+          else { const factor = Math.max(.08, 1 + dx*.012); item.scale = drag.before.map((v) => Math.max(.08, v*factor)); }
+          renderInspector();
+        }
+        drag.x = event.clientX; drag.y = event.clientY;
+        draw();
+      }
+
+      function addAssetFiles(files) {
+        for (const file of files) {
+          const type = file.name.split(".").pop().toLowerCase();
+          const item = document.createElement("div");
+          item.className = "asset-item";
+          item.innerHTML = `<span>${["png","jpg","jpeg"].includes(type) ? "▧" : ["wav","ogg"].includes(type) ? "♫" : "◈"}</span><span>${escapeHtml(file.name)}</span><span>${formatBytes(file.size)}</span>`;
+          $("#asset-list").append(item);
+          log(`Imported asset preview: ${file.name}`);
+        }
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024*1024) return `${(bytes/1024).toFixed(1)} KB`;
+        return `${(bytes/1024/1024).toFixed(1)} MB`;
+      }
+
+      function restoreLocal() {
+        try {
+          const stored = localStorage.getItem("ozvyx-preview-project");
+          if (!stored) return;
+          const candidate = JSON.parse(stored);
+          if (candidate && Array.isArray(candidate.entities)) project = candidate;
+        } catch (error) { log(`Autosave restore failed: ${error.message}`, "warn"); }
+      }
+
+      document.querySelectorAll("[data-create]").forEach((button) => button.addEventListener("click", () => {
+        createEntity(button.dataset.create);
+        $("#add-menu").style.display = "none";
+      }));
+      document.querySelectorAll(".tool").forEach((button) => button.addEventListener("click", () => setTool(button.dataset.tool)));
+      $("#add-entity").addEventListener("click", showAddMenu);
+      $("#delete-entity").addEventListener("click", deleteSelected);
+      $("#play").addEventListener("click", startPlay);
+      $("#stop").addEventListener("click", stopPlay);
+      $("#pause").addEventListener("click", () => {
+        if (!playing) { log("Start preview before pausing.", "warn"); notify("Start preview first"); return; }
+        paused = !paused;
+        $("#pause").classList.toggle("active", paused);
+        $("#state-label").textContent = paused ? "PAUSED" : "PREVIEW";
+        log(paused ? "Preview paused." : "Preview resumed.");
+      });
+      $("#undo").addEventListener("click", undo);
+      $("#redo").addEventListener("click", redo);
+      $("#save").addEventListener("click", saveProject);
+      $("#load").addEventListener("click", () => $("#project-file").click());
+      $("#project-file").addEventListener("change", (event) => { const file = event.target.files[0]; if (file) loadProject(file); event.target.value = ""; });
+      $("#search").addEventListener("input", renderHierarchy);
+      $("#asset-input").addEventListener("change", (event) => { addAssetFiles(event.target.files); event.target.value = ""; });
+      $("#import-assets").addEventListener("click", () => $("#asset-input").click());
+      $("#code-tab").addEventListener("click", () => { $("#code-tab").classList.add("active"); $("#console-tab").classList.remove("active"); $("#code-view").hidden = false; $("#console-view").hidden = true; });
+      $("#console-tab").addEventListener("click", () => { $("#console-tab").classList.add("active"); $("#code-tab").classList.remove("active"); $("#code-view").hidden = true; $("#console-view").hidden = false; renderConsole(); });
+      $("#script").addEventListener("input", () => { $("#line-numbers").textContent = Array.from({length: $("#script").value.split("\n").length}, (_,i) => i+1).join("\n"); saveLocal(); });
+      $("#script").addEventListener("keydown", (event) => {
+        if (event.key === "Tab") {
+          event.preventDefault();
+          const start = event.target.selectionStart, end = event.target.selectionEnd;
+          event.target.setRangeText("  ", start, end, "end");
+          event.target.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+      canvas.addEventListener("pointerdown", canvasPointerDown);
+      canvas.addEventListener("pointermove", canvasPointerMove);
+      canvas.addEventListener("pointerup", () => { drag = null; });
+      canvas.addEventListener("pointercancel", () => { drag = null; });
+      canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+      canvas.addEventListener("wheel", (event) => { event.preventDefault(); orbit.zoom = Math.max(.35, Math.min(2.4, orbit.zoom * (event.deltaY > 0 ? .92 : 1.08))); draw(); }, { passive: false });
+      window.addEventListener("resize", draw);
+      window.addEventListener("keydown", (event) => {
+        if (event.target.matches("input,textarea,select")) return;
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") { event.preventDefault(); event.shiftKey ? redo() : undo(); return; }
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "y") { event.preventDefault(); redo(); return; }
+        if (event.key === "Delete" || event.key === "Backspace") deleteSelected();
+        if (event.key.toLowerCase() === "w") setTool("translate");
+        if (event.key.toLowerCase() === "e") setTool("rotate");
+        if (event.key.toLowerCase() === "r") setTool("scale");
+        if (event.key === "Escape") $("#add-menu").style.display = "none";
+      });
+      document.addEventListener("pointerdown", (event) => {
+        if (!event.target.closest("#add-menu") && !event.target.closest("#add-entity")) $("#add-menu").style.display = "none";
+      });
+
+      function animate(now) {
+        if (playing && !paused) {
+          const dt = Math.min(.05, Math.max(0, (now-lastFrame)/1000));
+          for (const item of project.entities.filter((candidate) => candidate.components.includes("Script"))) {
+            item.rot[1] = (item.rot[1] + dt * 12) % 360;
+          }
+          draw();
+        }
+        lastFrame = now;
+        requestAnimationFrame(animate);
+      }
+
+      restoreLocal();
+      if (!project.entities.some((item) => item.id === selectedId)) selectedId = project.entities[0]?.id || null;
+      renderAll();
+      renderConsole();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
