@@ -126,18 +126,6 @@
       .center { grid-template-rows: 34px minmax(0,1fr) 150px; }
       .left-column { grid-template-rows: minmax(0,1.1fr) minmax(0,.9fr); }
     }
-    @media (orientation: portrait) and (max-width: 700px) {
-      .app {
-        position: fixed;
-        top: 0;
-        left: 100vw;
-        width: 100vh;
-        height: 100vw;
-        transform: rotate(90deg);
-        transform-origin: top left;
-      }
-      .center { grid-template-rows: 34px minmax(0,1fr) 150px; }
-    }
     :root {
       --bg: #0e1117;
       --panel: #171b23;
@@ -326,6 +314,83 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
+    .scene-drawer-toggle { display: none; }
+    @media (orientation: portrait) and (max-width: 700px) {
+      body { width: 100%; height: 100dvh; min-width: 0; min-height: 0; overflow: hidden; }
+      .app {
+        position: relative; inset: auto; width: 100vw; height: 100dvh;
+        grid-template-rows: 84px minmax(0,1fr) 25px; transform: none;
+      }
+      .toolbar { min-width: 0; overflow: hidden; flex-wrap: wrap; align-content: center; gap: 4px; padding: 5px 8px; }
+      .brand { height: 29px; flex: 1 0 135px; padding: 0; font-size: 13px; }
+      .brand-mark { width: 25px; height: 25px; }
+      .scene-drawer-toggle { display: inline-flex; height: 29px !important; align-items: center; padding: 0 7px !important; font-size: 11px !important; }
+      .project-name, .toolbar-spacer, .toolbar label[for="language"], .toolbar > span[style*="width:1px"] { display: none; }
+      .toolbar select { min-width: 57px; width: 60px; height: 29px; padding: 3px 4px; }
+      .toolbar button { height: 29px; padding: 0 8px; font-size: 11px; }
+      .toolbar #export { display: none; }
+      .build-status { margin-left: auto; font-size: 9px; }
+      .workspace {
+        position: relative;
+        grid-template-columns: minmax(0,1fr);
+        grid-template-rows: minmax(330px,1.55fr) minmax(190px,.9fr);
+        overflow: hidden;
+      }
+      .left-column { display: none; }
+      .workspace.show-scene-drawer .left-column {
+        position: absolute; z-index: 12; inset: 0 auto 0 0;
+        display: grid; width: min(84vw,310px);
+        grid-template-rows: minmax(220px,1fr) minmax(170px,.72fr);
+        box-shadow: 12px 0 40px #0009;
+      }
+      .panel-splitter { display: none; }
+      .center { grid-column: 1; grid-row: 1; grid-template-rows: 37px minmax(180px,1fr) 116px; }
+      .viewport-toolbar { gap: 4px; padding: 0 7px; overflow-x: auto; }
+      .viewport-label { display: none; }
+      .viewport-toolbar button { flex: 0 0 auto; padding: 4px 7px; font-size: 10px; }
+      .viewport-toolbar kbd, .viewport-help { display: none; }
+      .viewport-hud { top: 8px; left: 8px; padding: 5px 7px; font-size: 9px; }
+      .axis-widget { top: 7px; right: 7px; width: 42px; height: 42px; }
+      .editor-tabs { height: 32px; min-height: 32px; padding: 0 8px; }
+      .tab { height: 32px; padding: 0 9px; font-size: 11px; }
+      .editor-meta { font-size: 9px; }
+      .code-area { grid-template-columns: 35px 1fr; }
+      .line-numbers { font-size: 11px; }
+      .code-editor pre, #script { padding: 8px 9px; font-size: 11px; line-height: 18px; }
+      .inspector {
+        grid-column: 1; grid-row: 2; display: block;
+        border-top: 1px solid #303643; border-left: 0;
+        overflow: auto; overscroll-behavior: contain;
+      }
+      .inspector .pane-heading { position: sticky; top: 0; height: 34px; min-height: 34px; z-index: 5; }
+      .entity-name { margin: 7px 10px 8px; width: calc(100% - 20px); height: 32px; }
+      .section-head { height: 32px; }
+      .section-body { padding: 1px 9px 7px; }
+      .axis-row { grid-template-columns: 50px repeat(3,minmax(0,1fr)); margin: 4px 0; gap: 5px; }
+      .axis-input { height: 28px; }
+      .add-component { margin: 7px 10px; min-height: 31px; }
+      .component-menu { position: fixed; right: 12px; bottom: 40px; top: auto !important; }
+      .preview-banner { display: none; }
+      .statusbar { gap: 9px; padding: 0 8px; font-size: 9px; overflow: hidden; white-space: nowrap; }
+      .statusbar span:nth-child(2), .statusbar span:nth-child(5), .statusbar span:nth-child(6) { display: none; }
+      .toast { bottom: 32px; }
+    }
+    @media (max-width: 900px) and (max-height: 600px) {
+      body { min-width: 0; min-height: 0; }
+      .app { min-width: 0; }
+      .workspace { grid-template-columns: minmax(138px,21vw) 4px minmax(0,1fr) 4px minmax(180px,24vw); }
+      .left-column, .inspector, .center { min-width: 0; }
+      .toolbar { min-width: 0; gap: 4px; padding: 0 7px; overflow: hidden; }
+      .brand { gap: 5px; padding-right: 4px; font-size: 13px; }
+      .toolbar label[for="language"], .toolbar > span[style*="width:1px"] { display: none; }
+      .toolbar select { min-width: 56px; width: 65px; padding: 4px; }
+      .toolbar button { padding: 0 7px; font-size: 11px; }
+      .toolbar #export { display: none; }
+      .build-status { gap: 4px; padding: 0 3px; font-size: 9px; }
+      .center { grid-template-rows: 34px minmax(0,1fr) 132px; }
+      .viewport-help { display: none; }
+      .preview-banner { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -333,6 +398,7 @@
     <header class="toolbar">
       <div class="brand"><span class="brand-mark">◇</span><span>OzvyX Studio</span></div>
       <span class="project-name">Untitled Game <span style="color:#687385">/</span> Scene</span>
+      <button id="scene-drawer-toggle" class="scene-drawer-toggle" aria-expanded="false">☷ Scene</button>
       <button id="play" class="primary" title="Play preview">▶ Play</button>
       <button id="pause" title="Pause preview">Ⅱ Pause</button>
       <button id="stop" title="Stop and restore scene">■ Stop</button>
@@ -417,7 +483,14 @@ end</textarea></div></div>
       "use strict";
       const $ = (selector) => document.querySelector(selector);
       const canvas = $("#scene");
-      const ctx = canvas.getContext("2d");
+      let gl = null;
+      let rendererError = null;
+      let renderProgram = null;
+      let meshes = new Map();
+      let renderLocations = null;
+      let gridMesh = null;
+      let outlineMesh = null;
+      let dynamicLineBuffers = null;
       const initialProject = () => ({
         name: "Untitled Game",
         scriptLanguage: "lua",
@@ -478,126 +551,372 @@ end</textarea></div></div>
       function setTool(next) {
         tool = next;
         document.querySelectorAll(".tool").forEach((button) => button.classList.toggle("active", button.dataset.tool === tool));
+        draw();
+      }
+
+      function compileShader(type, source) {
+        const shader = gl.createShader(type);
+        if (!shader) throw new Error("Unable to allocate a WebGL shader.");
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          const message = gl.getShaderInfoLog(shader) || "Unknown shader compilation error.";
+          gl.deleteShader(shader);
+          throw new Error(message);
+        }
+        return shader;
+      }
+
+      function initializeRenderer() {
+        try {
+          gl = canvas.getContext("webgl", { antialias: true, alpha: false, powerPreference: "high-performance" });
+          if (!gl) throw new Error("WebGL is unavailable. Try a browser with hardware acceleration enabled.");
+          const vertex = compileShader(gl.VERTEX_SHADER, `
+            attribute vec3 aPosition;
+            attribute vec3 aNormal;
+            uniform mat4 uMvp;
+            uniform mat4 uModel;
+            varying vec3 vNormal;
+            void main() {
+              vNormal = normalize(mat3(uModel) * aNormal);
+              gl_Position = uMvp * vec4(aPosition, 1.0);
+            }
+          `);
+          const fragment = compileShader(gl.FRAGMENT_SHADER, `
+            precision mediump float;
+            uniform vec4 uColor;
+            uniform float uUnlit;
+            varying vec3 vNormal;
+            void main() {
+              vec3 lightDirection = normalize(vec3(-0.45, 0.82, 0.55));
+              float diffuse = max(dot(normalize(vNormal), lightDirection), 0.0);
+              float lighting = mix(0.35 + diffuse * 0.65, 1.0, uUnlit);
+              gl_FragColor = vec4(uColor.rgb * lighting, uColor.a);
+            }
+          `);
+          renderProgram = gl.createProgram();
+          if (!renderProgram) throw new Error("Unable to allocate the WebGL render program.");
+          gl.attachShader(renderProgram, vertex);
+          gl.attachShader(renderProgram, fragment);
+          gl.linkProgram(renderProgram);
+          gl.deleteShader(vertex);
+          gl.deleteShader(fragment);
+          if (!gl.getProgramParameter(renderProgram, gl.LINK_STATUS)) {
+            throw new Error(gl.getProgramInfoLog(renderProgram) || "Unable to link the WebGL render program.");
+          }
+          renderLocations = {
+            position: gl.getAttribLocation(renderProgram, "aPosition"),
+            normal: gl.getAttribLocation(renderProgram, "aNormal"),
+            mvp: gl.getUniformLocation(renderProgram, "uMvp"),
+            model: gl.getUniformLocation(renderProgram, "uModel"),
+            color: gl.getUniformLocation(renderProgram, "uColor"),
+            unlit: gl.getUniformLocation(renderProgram, "uUnlit")
+          };
+          gl.useProgram(renderProgram);
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthFunc(gl.LEQUAL);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.clearColor(0.075, 0.086, 0.11, 1);
+          buildMeshes();
+          canvas.addEventListener("webglcontextlost", (event) => {
+            event.preventDefault();
+            log("WebGL context was lost. Reload the page to restore the viewport.", "error");
+          });
+        } catch (error) {
+          rendererError = error.message;
+          canvas.style.display = "none";
+          log(`3D viewport failed to initialize: ${rendererError}`, "error");
+        }
+      }
+
+      function createMesh(positions, normals, indices, mode = gl.TRIANGLES, dynamic = false) {
+        const positionBuffer = gl.createBuffer();
+        const normalBuffer = gl.createBuffer();
+        const indexBuffer = gl.createBuffer();
+        if (!positionBuffer || !normalBuffer || !indexBuffer) throw new Error("Unable to allocate WebGL mesh buffers.");
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, normalBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+        return { positionBuffer, normalBuffer, indexBuffer, count: indices.length, mode, dynamic };
+      }
+
+      function buildMeshes() {
+        const cubePositions = [], cubeNormals = [], cubeIndices = [];
+        const face = (corners, normal) => {
+          const offset = cubePositions.length / 3;
+          for (const point of corners) { cubePositions.push(...point); cubeNormals.push(...normal); }
+          cubeIndices.push(offset, offset+1, offset+2, offset, offset+2, offset+3);
+        };
+        face([[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]],[0,0,1]);
+        face([[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]],[0,0,-1]);
+        face([[.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5]],[1,0,0]);
+        face([[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5]],[-1,0,0]);
+        face([[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5]],[0,1,0]);
+        face([[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]],[0,-1,0]);
+        meshes.set("Box", createMesh(cubePositions, cubeNormals, cubeIndices));
+
+        const spherePositions = [], sphereNormals = [], sphereIndices = [];
+        const latitudes = 16, longitudes = 24;
+        for (let lat = 0; lat <= latitudes; lat++) {
+          const phi = Math.PI * lat / latitudes;
+          for (let lon = 0; lon <= longitudes; lon++) {
+            const theta = 2 * Math.PI * lon / longitudes;
+            const point = [Math.sin(phi)*Math.cos(theta), Math.cos(phi), Math.sin(phi)*Math.sin(theta)];
+            spherePositions.push(...point.map((value) => value * .5));
+            sphereNormals.push(...point);
+          }
+        }
+        for (let lat = 0; lat < latitudes; lat++) for (let lon = 0; lon < longitudes; lon++) {
+          const a = lat*(longitudes+1)+lon, b = a+longitudes+1;
+          sphereIndices.push(a,b,a+1,b,b+1,a+1);
+        }
+        meshes.set("Sphere", createMesh(spherePositions, sphereNormals, sphereIndices));
+
+        const cylinderPositions = [], cylinderNormals = [], cylinderIndices = [];
+        const sides = 24;
+        for (let i = 0; i <= sides; i++) {
+          const angle = 2 * Math.PI * i / sides, x = Math.cos(angle), z = Math.sin(angle), offset = cylinderPositions.length / 3;
+          cylinderPositions.push(x*.5,-.5,z*.5, x*.5,.5,z*.5);
+          cylinderNormals.push(x,0,z, x,0,z);
+          if (i < sides) cylinderIndices.push(offset,offset+1,offset+2,offset+1,offset+3,offset+2);
+        }
+        for (const sign of [-1, 1]) {
+          const center = cylinderPositions.length / 3;
+          cylinderPositions.push(0,sign*.5,0); cylinderNormals.push(0,sign,0);
+          for (let i = 0; i <= sides; i++) {
+            const angle = 2 * Math.PI * i / sides;
+            cylinderPositions.push(Math.cos(angle)*.5, sign*.5, Math.sin(angle)*.5);
+            cylinderNormals.push(0,sign,0);
+            if (i < sides) cylinderIndices.push(center,center+i+1,center+i+2);
+          }
+        }
+        meshes.set("Cylinder", createMesh(cylinderPositions, cylinderNormals, cylinderIndices));
+        meshes.set("Plane", createMesh(
+          [-.5,0,-.5, .5,0,-.5, .5,0,.5, -.5,0,.5],
+          [0,1,0, 0,1,0, 0,1,0, 0,1,0], [0,1,2,0,2,3]
+        ));
+
+        const gridPositions = [], gridNormals = [], gridIndices = [];
+        for (let i = -10; i <= 10; i++) {
+          const offset = gridPositions.length / 3;
+          gridPositions.push(-10,.003,i, 10,.003,i, i,.003,-10, i,.003,10);
+          gridNormals.push(0,1,0, 0,1,0, 0,1,0, 0,1,0);
+          gridIndices.push(offset,offset+1,offset+2,offset+3);
+        }
+        gridMesh = createMesh(gridPositions, gridNormals, gridIndices, gl.LINES);
+        const edges = [
+          [-.5,-.5,-.5,.5,-.5,-.5], [.5,-.5,-.5,.5,.5,-.5], [.5,.5,-.5,-.5,.5,-.5], [-.5,.5,-.5,-.5,-.5,-.5],
+          [-.5,-.5,.5,.5,-.5,.5], [.5,-.5,.5,.5,.5,.5], [.5,.5,.5,-.5,.5,.5], [-.5,.5,.5,-.5,-.5,.5],
+          [-.5,-.5,-.5,-.5,-.5,.5], [.5,-.5,-.5,.5,-.5,.5], [.5,.5,-.5,.5,.5,.5], [-.5,.5,-.5,-.5,.5,.5]
+        ].flat();
+        outlineMesh = createMesh(edges, new Array(edges.length).fill(0), Array.from({length: edges.length / 3}, (_, index) => index), gl.LINES);
+        dynamicLineBuffers = {
+          position: gl.createBuffer(),
+          normal: gl.createBuffer()
+        };
+        if (!dynamicLineBuffers.position || !dynamicLineBuffers.normal) throw new Error("Unable to allocate gizmo buffers.");
+      }
+
+      function identityMatrix() {
+        return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+      }
+
+      function multiplyMatrix(a, b) {
+        const result = new Float32Array(16);
+        for (let column = 0; column < 4; column++) for (let row = 0; row < 4; row++) {
+          result[column*4+row] = a[row]*b[column*4] + a[4+row]*b[column*4+1] + a[8+row]*b[column*4+2] + a[12+row]*b[column*4+3];
+        }
+        return result;
+      }
+
+      function transformMatrix(item, scale = item.scale) {
+        const radians = item.rot.map((angle) => angle * Math.PI / 180);
+        const [x,y,z] = item.pos, [sx,sy,sz] = scale;
+        const translation = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]);
+        const rotationX = new Float32Array([1,0,0,0, 0,Math.cos(radians[0]),Math.sin(radians[0]),0, 0,-Math.sin(radians[0]),Math.cos(radians[0]),0, 0,0,0,1]);
+        const rotationY = new Float32Array([Math.cos(radians[1]),0,-Math.sin(radians[1]),0, 0,1,0,0, Math.sin(radians[1]),0,Math.cos(radians[1]),0, 0,0,0,1]);
+        const rotationZ = new Float32Array([Math.cos(radians[2]),Math.sin(radians[2]),0,0, -Math.sin(radians[2]),Math.cos(radians[2]),0,0, 0,0,1,0, 0,0,0,1]);
+        const scaling = new Float32Array([sx,0,0,0, 0,sy,0,0, 0,0,sz,0, 0,0,0,1]);
+        return multiplyMatrix(translation, multiplyMatrix(rotationY, multiplyMatrix(rotationX, multiplyMatrix(rotationZ, scaling))));
+      }
+
+      function perspectiveMatrix(fov, aspect, near, far) {
+        const f = 1 / Math.tan(fov / 2), range = 1 / (near - far);
+        return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*range,-1, 0,0,2*far*near*range,0]);
+      }
+
+      function lookAtMatrix(eye, target, up) {
+        const normalize = (v) => { const length = Math.hypot(...v) || 1; return v.map((value) => value / length); };
+        const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+        const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+        const z = normalize(eye.map((value,index) => value-target[index]));
+        const x = normalize(cross(up,z)), y = cross(z,x);
+        return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,eye),-dot(y,eye),-dot(z,eye),1]);
+      }
+
+      function cameraMatrices(width, height) {
+        const cp = Math.cos(orbit.pitch), sp = Math.sin(orbit.pitch);
+        const right = [Math.cos(orbit.yaw),0,-Math.sin(orbit.yaw)];
+        const up = [-Math.sin(orbit.yaw)*sp,cp,-Math.cos(orbit.yaw)*sp];
+        const target = [
+          right[0]*orbit.panX + up[0]*orbit.panY,
+          up[1]*orbit.panY,
+          right[2]*orbit.panX + up[2]*orbit.panY
+        ];
+        const distance = 12 / orbit.zoom;
+        const eye = [
+          target[0] + Math.sin(orbit.yaw)*cp*distance,
+          target[1] + sp*distance,
+          target[2] + Math.cos(orbit.yaw)*cp*distance
+        ];
+        const view = lookAtMatrix(eye,target,[0,1,0]);
+        const viewProjection = multiplyMatrix(perspectiveMatrix(Math.PI/3, width/height, .08, 150), view);
+        return { viewProjection, eye, right, up, distance };
+      }
+
+      function projectPoint(point, viewProjection, width, height) {
+        const [x,y,z] = point;
+        const clipX = viewProjection[0]*x + viewProjection[4]*y + viewProjection[8]*z + viewProjection[12];
+        const clipY = viewProjection[1]*x + viewProjection[5]*y + viewProjection[9]*z + viewProjection[13];
+        const clipW = viewProjection[3]*x + viewProjection[7]*y + viewProjection[11]*z + viewProjection[15];
+        if (clipW <= 0) return { x: -10000, y: -10000, depth: Infinity };
+        return { x: (clipX/clipW+1)*width/2, y: (1-clipY/clipW)*height/2, depth: clipW };
+      }
+
+      function bindMesh(mesh) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.positionBuffer);
+        gl.enableVertexAttribArray(renderLocations.position);
+        gl.vertexAttribPointer(renderLocations.position, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.normalBuffer);
+        gl.enableVertexAttribArray(renderLocations.normal);
+        gl.vertexAttribPointer(renderLocations.normal, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.indexBuffer);
+      }
+
+      function drawMesh(mesh, model, viewProjection, color, unlit = false) {
+        gl.useProgram(renderProgram);
+        const mvp = multiplyMatrix(viewProjection, model);
+        gl.uniformMatrix4fv(renderLocations.mvp, false, mvp);
+        gl.uniformMatrix4fv(renderLocations.model, false, model);
+        gl.uniform4fv(renderLocations.color, color);
+        gl.uniform1f(renderLocations.unlit, unlit ? 1 : 0);
+        bindMesh(mesh);
+        gl.drawElements(mesh.mode, mesh.count, gl.UNSIGNED_SHORT, 0);
+      }
+
+      function drawDynamicLines(points, color, viewProjection) {
+        if (!points.length) return;
+        const normals = new Float32Array(points.length);
+        gl.useProgram(renderProgram);
+        gl.uniformMatrix4fv(renderLocations.mvp, false, viewProjection);
+        gl.uniformMatrix4fv(renderLocations.model, false, identityMatrix());
+        gl.uniform4fv(renderLocations.color, color);
+        gl.uniform1f(renderLocations.unlit, 1);
+        gl.bindBuffer(gl.ARRAY_BUFFER, dynamicLineBuffers.position);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(renderLocations.position);
+        gl.vertexAttribPointer(renderLocations.position, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, dynamicLineBuffers.normal);
+        gl.bufferData(gl.ARRAY_BUFFER, normals, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(renderLocations.normal);
+        gl.vertexAttribPointer(renderLocations.normal, 3, gl.FLOAT, false, 0, 0);
+        gl.drawArrays(gl.LINES, 0, points.length / 3);
+      }
+
+      function drawGizmo(item, viewProjection) {
+        const [x,y,z] = item.pos, length = Math.max(.8, Math.max(...item.scale) * .9);
+        if (tool === "rotate") {
+          const colorsByAxis = [[.93,.44,.49,1],[.45,.82,.59,1],[.42,.66,1,1]];
+          for (let axis = 0; axis < 3; axis++) {
+            const points = [];
+            for (let step = 0; step < 32; step++) {
+              const a = step * Math.PI * 2 / 32, b = (step+1) * Math.PI * 2 / 32;
+              const ring = (angle) => axis === 0 ? [x,y+Math.cos(angle)*length,z+Math.sin(angle)*length]
+                : axis === 1 ? [x+Math.cos(angle)*length,y,z+Math.sin(angle)*length]
+                : [x+Math.cos(angle)*length,y+Math.sin(angle)*length,z];
+              points.push(...ring(a),...ring(b));
+            }
+            drawDynamicLines(points, colorsByAxis[axis], viewProjection);
+          }
+          return;
+        }
+        const axes = [
+          { end:[x+length,y,z], color:[.93,.44,.49,1] },
+          { end:[x,y+length,z], color:[.45,.82,.59,1] },
+          { end:[x,y,z+length], color:[.42,.66,1,1] }
+        ];
+        for (const axis of axes) {
+          drawDynamicLines([...item.pos,...axis.end], axis.color, viewProjection);
+          const handle = { pos:axis.end, rot:[0,0,0], scale:[.12,.12,.12] };
+          drawMesh(meshes.get("Box"), transformMatrix(handle), viewProjection, axis.color, true);
+        }
+      }
+
+      function itemKind(item) {
+        const meshComponent = item.components?.find((component) => typeof component === "object" && component.type === "Mesh");
+        return item.kind || meshComponent?.primitive || "Box";
       }
 
       function draw() {
+        if (!gl || !renderProgram) return;
         const bounds = canvas.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (!bounds.width || !bounds.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
         const width = Math.max(1, Math.round(bounds.width * dpr));
         const height = Math.max(1, Math.round(bounds.height * dpr));
         if (canvas.width !== width || canvas.height !== height) {
           canvas.width = width;
           canvas.height = height;
         }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const w = bounds.width, h = bounds.height;
-        ctx.clearRect(0, 0, w, h);
-        const bg = ctx.createRadialGradient(w * .5, h * .48, 10, w * .5, h * .48, Math.max(w, h) * .68);
-        bg.addColorStop(0, "#202631");
-        bg.addColorStop(1, "#151820");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-        const center = { x: w * .5 + orbit.panX, y: h * .55 + orbit.panY };
-        const scale = Math.min(w, h) * .078 * orbit.zoom;
-        const projectPoint = (x, y, z) => {
-          const cy = Math.cos(orbit.yaw), sy = Math.sin(orbit.yaw);
-          const cp = Math.cos(orbit.pitch), sp = Math.sin(orbit.pitch);
-          const rx = x * cy - z * sy;
-          const rz = x * sy + z * cy;
-          const ry = y * cp - rz * sp;
-          const depth = y * sp + rz * cp;
-          const factor = 12 / (12 + depth * .13);
-          return { x: center.x + rx * scale * factor, y: center.y - ry * scale * factor, depth };
-        };
-        const gridColor = "#424957";
-        for (let i = -10; i <= 10; i++) {
-          const major = i === 0;
-          ctx.strokeStyle = major ? "#727d8d" : gridColor;
-          ctx.globalAlpha = major ? .78 : .4;
-          ctx.lineWidth = major ? 1.15 : .7;
-          let a = projectPoint(-10, 0, i), b = projectPoint(10, 0, i);
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-          a = projectPoint(i, 0, -10); b = projectPoint(i, 0, 10);
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        gl.viewport(0, 0, width, height);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.depthMask(true);
+        const camera = cameraMatrices(width, height);
+        const viewProjection = camera.viewProjection;
+        for (const item of project.entities) {
+          const kind = itemKind(item);
+          const position = projectPoint(item.pos, viewProjection, bounds.width, bounds.height);
+          const light = item.components?.includes("Light") || kind === "Light";
+          const cameraMarker = item.components?.includes("Camera") || kind === "Camera";
+          const visibleMesh = item.components?.includes("Mesh") || ["Box","Sphere","Cylinder","Plane"].includes(kind);
+          if (light || cameraMarker) {
+            const marker = { ...item, scale: [.22,.22,.22] };
+            const mesh = meshes.get(light ? "Sphere" : "Box");
+            drawMesh(mesh, transformMatrix(marker), viewProjection, light ? [.95,.73,.32,1] : [.67,.59,1,1]);
+            item._screen = { ...position, radius: 16 };
+          } else if (visibleMesh) {
+            const selected = item.id === selectedId;
+            const mesh = meshes.get(["Box","Sphere","Cylinder","Plane"].includes(kind) ? kind : "Box");
+            const colorHex = selected ? "#78adf7" : colors[kind] || "#7187a4";
+            const color = [0,2,4].map((index) => parseInt(colorHex.slice(index+1,index+3),16)/255);
+            const model = transformMatrix(item);
+            drawMesh(mesh, model, viewProjection, [...color,1]);
+            const cameraDistance = Math.max(.1, Math.hypot(item.pos[0]-camera.eye[0],item.pos[1]-camera.eye[1],item.pos[2]-camera.eye[2]));
+            const worldPerPixel = 2 * cameraDistance * Math.tan(Math.PI/6) / bounds.height;
+            item._screen = { ...position, radius: Math.max(12, Math.min(90, .58*Math.max(...item.scale)/worldPerPixel)) };
+            if (selected) {
+              drawMesh(outlineMesh, model, viewProjection, [.52,.75,1,1], true);
+              drawGizmo(item, viewProjection);
+            }
+          } else {
+            item._screen = { ...position, radius: 12 };
+          }
         }
-        ctx.globalAlpha = 1;
-        const visible = project.entities.filter((item) => item.kind !== "Light" && item.kind !== "Camera");
-        const ordered = visible.slice().sort((a, b) => projectPoint(0, a.pos[1], a.pos[2]).depth - projectPoint(0, b.pos[1], b.pos[2]).depth);
-        for (const item of ordered) {
-          if (item.kind === "Plane") continue;
-          drawPrimitive(item, projectPoint, scale, item.id === selectedId);
-        }
-        const selected = entity();
-        if (selected && selected.kind !== "Plane" && selected.kind !== "Light" && selected.kind !== "Camera") drawGizmo(selected, projectPoint, scale);
-        drawLightAndCamera(projectPoint);
+        gl.depthMask(false);
+        drawMesh(gridMesh, identityMatrix(), viewProjection, [.39,.44,.52,.52], true);
+        const axes = [
+          [-10,.006,0,10,.006,0],
+          [0,.006,-10,0,.006,10]
+        ];
+        drawDynamicLines(axes[0], [.72,.39,.42,.8], viewProjection);
+        drawDynamicLines(axes[1], [.38,.62,.48,.8], viewProjection);
+        gl.depthMask(true);
         $("#object-count").textContent = `${project.entities.length} objects`;
         $("#footer-count").textContent = String(project.entities.length);
-      }
-
-      function drawPrimitive(item, projectPoint, unit, selected) {
-        const [x, y, z] = item.pos;
-        const [sx, sy, sz] = item.scale;
-        const points = [
-          [-.5,-.5,-.5],[.5,-.5,-.5],[.5,.5,-.5],[-.5,.5,-.5],
-          [-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]
-        ].map(([px,py,pz]) => projectPoint(x + px*sx, y + py*sy, z + pz*sz));
-        const faces = [[0,1,2,3, "#6b9ce1"],[4,5,6,7,"#4678bd"],[0,4,7,3,"#3d669f"],[1,5,6,2,"#83b1f1"],[3,2,6,7,"#5c8ed1"],[0,1,5,4,"#527fb7"]];
-        for (const face of faces) {
-          ctx.beginPath();
-          face.slice(0,4).forEach((index, point) => {
-            const p = points[index];
-            if (point === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-          });
-          ctx.closePath();
-          ctx.fillStyle = face[4];
-          ctx.fill();
-          ctx.strokeStyle = selected ? "#a9d2ff" : "#10151e";
-          ctx.lineWidth = selected ? 1.35 : .8;
-          ctx.stroke();
-        }
-        if (selected) {
-          const top = points.slice(0,4);
-          ctx.save();
-          ctx.setLineDash([4,3]);
-          ctx.strokeStyle = "#83b9ff";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          top.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
-          ctx.closePath();
-          ctx.stroke();
-          ctx.restore();
-        }
-        item._screen = { x: projectPoint(x,y,z).x, y: projectPoint(x,y,z).y, radius: Math.max(18, unit * Math.max(sx,sy,sz) * .8) };
-      }
-
-      function drawGizmo(item, projectPoint, unit) {
-        const origin = projectPoint(item.pos[0], item.pos[1], item.pos[2]);
-        const len = Math.max(35, unit * .85);
-        const axes = [
-          { dx: len, dy: 8, color: "#ec727a", label: "X" },
-          { dx: 0, dy: -len, color: "#72d195", label: "Y" },
-          { dx: -len*.67, dy: len*.48, color: "#6da9ff", label: "Z" }
-        ];
-        for (const axis of axes) {
-          ctx.strokeStyle = axis.color; ctx.fillStyle = axis.color; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(origin.x, origin.y); ctx.lineTo(origin.x+axis.dx, origin.y+axis.dy); ctx.stroke();
-          const angle = Math.atan2(axis.dy, axis.dx);
-          ctx.beginPath(); ctx.moveTo(origin.x+axis.dx, origin.y+axis.dy);
-          ctx.lineTo(origin.x+axis.dx-8*Math.cos(angle-.4), origin.y+axis.dy-8*Math.sin(angle-.4));
-          ctx.lineTo(origin.x+axis.dx-8*Math.cos(angle+.4), origin.y+axis.dy-8*Math.sin(angle+.4)); ctx.closePath(); ctx.fill();
-          ctx.font = "10px system-ui"; ctx.fillText(axis.label, origin.x+axis.dx+4, origin.y+axis.dy+3);
-        }
-      }
-
-      function drawLightAndCamera(projectPoint) {
-        for (const item of project.entities.filter((e) => ["Light","Camera"].includes(e.kind))) {
-          const p = projectPoint(...item.pos);
-          ctx.fillStyle = item.kind === "Light" ? "#f0c767" : "#a89bff";
-          ctx.globalAlpha = .9;
-          ctx.beginPath(); ctx.arc(p.x,p.y,5,0,Math.PI*2); ctx.fill();
-          ctx.font = "10px system-ui"; ctx.fillText(item.name, p.x+8, p.y+3);
-          ctx.globalAlpha = 1;
-        }
       }
 
       function renderHierarchy() {
@@ -679,7 +998,10 @@ end</textarea></div></div>
         const id = `entity-${Date.now()}-${Math.random().toString(16).slice(2,6)}`;
         const name = kind === "Box" ? "Box" : kind;
         const component = kind === "Light" || kind === "Camera" ? kind : "Mesh";
-        const created = { id, name, kind, parentId: null, pos: [0, .6, 0], rot: [0,0,0], scale: kind === "Plane" ? [3,1,3] : [1,1,1], components: [component] };
+        const placedCount = project.entities.filter((item) => item.id !== "ground" && ["Box","Sphere","Cylinder","Plane"].includes(itemKind(item))).length;
+        const index = Math.max(0, placedCount - 1);
+        const pos = [1.5 + (index % 3) * 1.5, kind === "Plane" ? .02 : .6, Math.floor(index / 3) * 1.5];
+        const created = { id, name, kind, parentId: null, pos, rot: [0,0,0], scale: kind === "Plane" ? [3,1,3] : [1,1,1], components: [component] };
         project.entities.unshift(created);
         selectedId = id;
         renderAll();
@@ -812,18 +1134,27 @@ end</textarea></div></div>
 
       function canvasPointerDown(event) {
         canvas.setPointerCapture(event.pointerId);
-        const item = entity();
+        const isTouch = event.pointerType === "touch";
         const rect = canvas.getBoundingClientRect();
         if (event.button === 2) {
           drag = { mode: "orbit", x: event.clientX, y: event.clientY };
         } else if (event.button === 1 || event.shiftKey) {
           drag = { mode: "pan", x: event.clientX, y: event.clientY };
-        } else if (item && event.button === 0 && item._screen && Math.hypot(event.clientX - rect.left - item._screen.x, event.clientY - rect.top - item._screen.y) < item._screen.radius + 22) {
-          commit();
-          drag = { mode: "move", x: event.clientX, y: event.clientY, before: item.pos.slice() };
         } else if (event.button === 0) {
-          const nearest = project.entities.filter((candidate) => candidate._screen).sort((a,b) => Math.hypot(event.clientX-rect.left-a._screen.x,event.clientY-rect.top-a._screen.y)-Math.hypot(event.clientX-rect.left-b._screen.x,event.clientY-rect.top-b._screen.y))[0];
-          if (nearest && Math.hypot(event.clientX-rect.left-nearest._screen.x,event.clientY-rect.top-nearest._screen.y) < nearest._screen.radius+20) selectEntity(nearest.id);
+          const nearest = project.entities
+            .filter((candidate) => candidate._screen)
+            .map((candidate) => ({
+              candidate,
+              distance: Math.hypot(event.clientX-rect.left-candidate._screen.x,event.clientY-rect.top-candidate._screen.y)
+            }))
+            .filter(({candidate,distance}) => distance < candidate._screen.radius + 8)
+            .sort((a,b) => a.distance-b.distance)[0]?.candidate;
+          if (nearest) {
+            selectEntity(nearest.id);
+            drag = { mode: "move", x: event.clientX, y: event.clientY, committed: false };
+          } else if (isTouch) {
+            drag = { mode: "orbit", x: event.clientX, y: event.clientY };
+          }
         }
       }
 
@@ -833,12 +1164,24 @@ end</textarea></div></div>
         if (drag.mode === "orbit") {
           orbit.yaw += dx * .008; orbit.pitch = Math.max(-1.35, Math.min(1.35, orbit.pitch + dy * .006));
         } else if (drag.mode === "pan") {
-          orbit.panX += dx; orbit.panY += dy;
+          const camera = cameraMatrices(canvas.width, canvas.height);
+          const worldPerPixel = 2 * camera.distance * Math.tan(Math.PI/6) / Math.max(1, canvas.clientHeight);
+          orbit.panX -= dx * worldPerPixel;
+          orbit.panY += dy * worldPerPixel;
         } else if (drag.mode === "move") {
           const item = entity(); if (!item) return;
-          if (tool === "translate") { item.pos[0] = drag.before[0] + dx*.014; item.pos[1] = Math.max(-3, drag.before[1] - dy*.014); }
-          else if (tool === "rotate") item.rot[1] = drag.before[1] + dx*.75;
-          else { const factor = Math.max(.08, 1 + dx*.012); item.scale = drag.before.map((v) => Math.max(.08, v*factor)); }
+          if (Math.abs(dx) + Math.abs(dy) > 0) {
+            if (!drag.committed) { commit(); drag.committed = true; }
+            if (tool === "translate") {
+              const camera = cameraMatrices(canvas.width, canvas.height);
+              const worldPerPixel = 2 * camera.distance * Math.tan(Math.PI/6) / Math.max(1, canvas.clientHeight);
+              for (let axis = 0; axis < 3; axis++) item.pos[axis] += (camera.right[axis]*dx - camera.up[axis]*dy) * worldPerPixel;
+            } else if (tool === "rotate") item.rot[1] += dx*.75;
+            else {
+              const factor = Math.max(.5, 1 + dx*.012);
+              item.scale = item.scale.map((value) => Math.max(.08, value*factor));
+            }
+          }
           renderInspector();
         }
         drag.x = event.clientX; drag.y = event.clientY;
@@ -964,6 +1307,11 @@ end</textarea></div></div>
       $("#add-entity").addEventListener("click", showAddMenu);
       $("#delete-entity").addEventListener("click", deleteSelected);
       $("#play").addEventListener("click", startPlay);
+      $("#scene-drawer-toggle").addEventListener("click", () => {
+        const workspace = $(".workspace");
+        const open = workspace.classList.toggle("show-scene-drawer");
+        $("#scene-drawer-toggle").setAttribute("aria-expanded", String(open));
+      });
       $("#stop").addEventListener("click", stopPlay);
       $("#pause").addEventListener("click", () => {
         if (!playing) { log("Start preview before pausing.", "warn"); notify("Start preview first"); return; }
@@ -1011,8 +1359,12 @@ end</textarea></div></div>
       });
       canvas.addEventListener("pointerdown", canvasPointerDown);
       canvas.addEventListener("pointermove", canvasPointerMove);
-      canvas.addEventListener("pointerup", () => { drag = null; });
-      canvas.addEventListener("pointercancel", () => { drag = null; });
+      const finishCanvasDrag = () => {
+        if (drag?.mode === "move" && drag.committed) saveLocal();
+        drag = null;
+      };
+      canvas.addEventListener("pointerup", finishCanvasDrag);
+      canvas.addEventListener("pointercancel", finishCanvasDrag);
       canvas.addEventListener("contextmenu", (event) => event.preventDefault());
       canvas.addEventListener("wheel", (event) => { event.preventDefault(); orbit.zoom = Math.max(.35, Math.min(2.4, orbit.zoom * (event.deltaY > 0 ? .92 : 1.08))); draw(); }, { passive: false });
       window.addEventListener("resize", draw);
@@ -1039,6 +1391,10 @@ end</textarea></div></div>
       document.addEventListener("pointerdown", (event) => {
         if (!event.target.closest("#add-menu") && !event.target.closest("#add-entity")) $("#add-menu").style.display = "none";
         if (!event.target.closest("#component-menu") && !event.target.closest("#add-component")) $("#component-menu").hidden = true;
+        if (!event.target.closest(".left-column") && !event.target.closest("#scene-drawer-toggle")) {
+          $(".workspace").classList.remove("show-scene-drawer");
+          $("#scene-drawer-toggle").setAttribute("aria-expanded", "false");
+        }
       });
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") $("#component-menu").hidden = true;
@@ -1056,6 +1412,7 @@ end</textarea></div></div>
         requestAnimationFrame(animate);
       }
 
+      initializeRenderer();
       restoreLocal();
       if (!project.entities.some((item) => item.id === selectedId)) selectedId = project.entities[0]?.id || null;
       renderAll();

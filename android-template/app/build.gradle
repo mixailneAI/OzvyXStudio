@@ -1,0 +1,28 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "__PACKAGE_ID__"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "__PACKAGE_ID__"
+        minSdk 26
+        targetSdk 35
+        versionCode __VERSION_CODE__
+        versionName "__VERSION_NAME__"
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ["src/main/jniLibs"]
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+}
