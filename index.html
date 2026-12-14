@@ -1604,13 +1604,61 @@ end</textarea></div></div>
       async function exportOzvyxProject() {
         try {
           const scriptExtensions = {lua:"lua",javascript:"js",python:"py","rust-wasm":"rs","cpp-wasm":"cpp","go-wasm":"go","kotlin-wasm":"kt"};
+          const assets = project.assets || [];
+          const scriptOwner = project.entities.find((item) => item.id === selectedId && item.components?.includes("Script"))
+            || project.entities.find((item) => item.components?.includes("Script"))
+            || project.entities.find((item) => item.id === selectedId)
+            || project.entities[0];
+          const scene = {
+            name: project.name,
+            package_id: project.packageId || "com.ozvyx.game",
+            script_language: project.scriptLanguage || "lua",
+            entities: project.entities.map((item) => ({
+              id: item.id,
+              name: item.name,
+              parent_id: item.parentId || null,
+              transform: {pos:item.pos,rot:item.rot,scale:item.scale},
+              components: (item.components || []).map((component) => {
+                const type = typeof component === "string" ? component : component.type;
+                switch (type) {
+                  case "Mesh": return {type:"Mesh",primitive:item.kind || "Box",texture:null};
+                  case "GltfModel": return {type:"GltfModel",asset:typeof component === "object" ? component.asset : ""};
+                  case "Light": return {type:"Light"};
+                  case "Camera": return {type:"Camera"};
+                  case "Collider": return {type:"Collider",shape:"Box",is_trigger:false};
+                  case "RigidBody": return {type:"RigidBody",mass:1,use_gravity:true};
+                  case "AudioSource": return {type:"AudioSource",asset:"",volume:1,looping:false};
+                  case "Script": {
+                    const source = project.scriptLanguage?.endsWith("-wasm")
+                      ? assets.find((asset) => asset.kind === "Wasm" || (asset.path || asset.name).toLowerCase().endsWith(".wasm"))?.path || ""
+                      : item.id === scriptOwner?.id ? $("#script").value : (typeof component === "object" ? component.source || "" : "");
+                    return {type:"Script",lang:project.scriptLanguage || "lua",source};
+                  }
+                  default: return null;
+                }
+              }).filter(Boolean)
+            })),
+            assets: assets.map((asset) => ({
+              path: asset.path || asset.name,
+              name: asset.name,
+              kind: asset.kind || "Gltf"
+            }))
+          };
+          const scriptEntity = scene.entities.find((item) => item.id === scriptOwner?.id) || scene.entities[0];
+          if (scriptEntity && !scriptEntity.components.some((component) => component.type === "Script")) {
+            scriptEntity.components.push({type:"Script",lang:scene.script_language,source:$("#script").value});
+          }
           const entries = [
-            {name:"project.json", data:JSON.stringify({name:project.name,package_id:"com.ozvyx.game",script_language:project.scriptLanguage,format_version:1},null,2)},
-            {name:"scene.json", data:JSON.stringify({entities:project.entities},null,2)},
-            {name:`scripts/main.${scriptExtensions[project.scriptLanguage] || "txt"}`, data:$("#script").value}
+            {name:"project.json", data:JSON.stringify({name:project.name,packageId:project.packageId || "com.ozvyx.game",scriptLanguage:project.scriptLanguage || "lua"},null,2)},
+            {name:"scene.json", data:JSON.stringify(scene,null,2)}
           ];
-          for (const asset of project.assets || []) {
+          for (const asset of assets) {
             if (asset.data) entries.push({name:`assets/${asset.path || asset.name}`, data:new Uint8Array(asset.data)});
+          }
+          if (project.scriptLanguage?.endsWith("-wasm")) {
+            log("WASM projects must attach a compiled .wasm asset to a Script component; the browser editor does not compile Kotlin/C++/Go/Rust source.", "warn");
+          } else {
+            entries.push({name:`scripts/${scriptEntity?.id || "main"}.${scriptExtensions[project.scriptLanguage] || "txt"}`, data:$("#script").value});
           }
           const bytes = createStoredZip(entries);
           const blob = new Blob([bytes], {type:"application/zip"});
