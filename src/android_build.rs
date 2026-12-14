@@ -147,14 +147,15 @@ pub fn build_apk(
         .arg("build")
         .args(["--lib", "--release", "--manifest-path"])
         .arg(manifest.join("Cargo.toml"))
-        .env("OZVYX_PROJECT_BUNDLE", &config.project);
+        .env("OZVYX_PROJECT_BUNDLE", &config.project)
+        .env("CARGO_PROFILE_RELEASE_INCREMENTAL", "true");
     run_streamed(cargo, "cargo ndk", &mut log)?;
 
     log("Packaging debug APK with Gradle...");
     let mut gradle = Command::new("gradle");
     gradle
         .current_dir(&stage)
-        .args(["--no-daemon", "clean", "assembleDebug"]);
+        .args(["--build-cache", "assembleDebug"]);
     run_streamed(gradle, "Gradle", &mut log)?;
 
     let apk = stage.join("app/build/outputs/apk/debug/app-debug.apk");
