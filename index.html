@@ -293,6 +293,38 @@
     .status-good { color: #77dfb0; }
     .preview-banner { right: 14px; bottom: 36px; background: #1c2532e8; border-color: #39485e; color: #b6c8df; }
     .toast { padding: 9px 15px; border-radius: 8px; }
+    .start-screen {
+      position: fixed; z-index: 100; inset: 0;
+      display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 35%, #1d2b40 0%, #11151d 58%, #0d1016 100%);
+      transition: opacity .18s, visibility .18s;
+    }
+    .start-screen[hidden] { display: none; }
+    .start-card {
+      width: min(820px, calc(100vw - 32px)); max-height: calc(100vh - 32px);
+      overflow: auto; padding: 28px;
+      border: 1px solid #354256; border-radius: 16px;
+      background: linear-gradient(145deg,#1b2230,#131820);
+      box-shadow: 0 24px 80px #0009, inset 0 1px #ffffff0a;
+    }
+    .start-title { text-align: center; margin: 0; font-size: 24px; letter-spacing: -.5px; }
+    .start-subtitle { text-align: center; margin: 7px 0 22px; color: #9eabba; }
+    .template-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+    .template-card {
+      min-height: 118px; text-align: left; padding: 15px;
+      border: 1px solid #354052; border-radius: 10px;
+      background: linear-gradient(145deg,#202938,#191f29);
+    }
+    .template-card:hover { border-color: #6687af; background: linear-gradient(145deg,#26364c,#1b2431); transform: translateY(-1px); }
+    .template-card strong { display: block; margin-bottom: 8px; font-size: 15px; }
+    .template-card span { color: #98a6ba; font-size: 11px; line-height: 1.5; }
+    .start-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    @media (max-width: 700px) {
+      .start-card { width: calc(100vw - 18px); padding: 18px 12px; }
+      .template-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .template-card { min-height: 104px; padding: 12px; }
+      .start-title { font-size: 20px; }
+    }
     .empty { color: #98a4b5; }
     .panel-splitter {
       position: relative; z-index: 3; cursor: col-resize; touch-action: none;
@@ -394,6 +426,23 @@
   </style>
 </head>
 <body>
+  <section id="start-screen" class="start-screen" aria-label="Create a project">
+    <div class="start-card">
+      <h1 class="start-title">◆ OzvyX Studio</h1>
+      <p class="start-subtitle">Choose a starting point for your 3D game</p>
+      <div class="template-grid">
+        <button class="template-card" data-template="blank"><strong>Blank project</strong><span>Start from a clean scene</span></button>
+        <button class="template-card" data-template="obby"><strong>Obby</strong><span>Platforms and a finish zone</span></button>
+        <button class="template-card" data-template="arena"><strong>Arena</strong><span>Arena floor and barriers</span></button>
+        <button class="template-card" data-template="platformer"><strong>Platformer</strong><span>Ground and jump platforms</span></button>
+        <button class="template-card" data-template="tutorial"><strong>Tutorial</strong><span>Learn movement with Lua</span></button>
+      </div>
+      <div class="start-actions">
+        <button id="start-open">Open .ozvyx</button>
+        <button id="start-continue" class="primary">Continue</button>
+      </div>
+    </div>
+  </section>
   <main class="app">
     <header class="toolbar">
       <div class="brand"><span class="brand-mark">◇</span><span>OzvyX Studio</span></div>
@@ -477,7 +526,7 @@ end</textarea></div></div>
   <div class="preview-banner">Browser UI preview · Lua runs in native Rust app</div>
   <div id="toast" class="toast" role="status"></div>
   <div id="add-menu" class="menu"><button data-create="Box">Box</button><button data-create="Sphere">Sphere</button><button data-create="Cylinder">Cylinder</button><button data-create="Plane">Plane</button></div>
-  <input id="project-file" type="file" accept=".json,application/json" hidden>
+  <input id="project-file" type="file" accept=".json,.ozvyx,application/json,application/zip" hidden>
   <script>
     (() => {
       "use strict";
@@ -501,6 +550,46 @@ end</textarea></div></div>
           { id: "camera", name: "Camera", kind: "Camera", parentId: null, pos: [5, 4, 7], rot: [0, 0, 0], scale: [1, 1, 1], components: ["Camera"] }
         ]
       });
+      const templateProject = (template) => {
+        if (template === "blank") return initialProject();
+        const make = (id, name, kind, pos, scale = [1,1,1], components = ["Mesh"]) => ({
+          id, name, kind, parentId: null, pos, rot: [0,0,0], scale, components
+        });
+        if (template === "obby") {
+          const entities = [make("finish", "Finish", "Box", [0,.5,12], [3,1,3], ["Mesh","Collider"])];
+          for (let index = 0; index < 9; index++) {
+            entities.push(make(`platform-${index}`, `Platform ${index + 1}`, "Box",
+              [index % 2 ? 1.5 : 0,.25,index*1.5-6], [2.2,.5,1.2], ["Mesh","Collider"]));
+          }
+          entities.push(make("player", "Player", "Box", [0,1.2,-7.5], [1,1,1], ["Mesh","Collider","RigidBody"]));
+          return { name: "Obby Challenge", scriptLanguage: "lua", entities };
+        }
+        if (template === "arena") {
+          const entities = [make("arena-floor", "Arena Floor", "Plane", [0,0,0], [12,1,12], ["Mesh","Collider"])];
+          [[-4,-4],[4,-4],[-4,4],[4,4]].forEach(([x,z], index) => {
+            entities.push(make(`barrier-${index}`, `Barrier ${index + 1}`, "Box", [x,1,z], [1.5,2,1.5], ["Mesh","Collider"]));
+          });
+          return { name: "Arena", scriptLanguage: "lua", entities };
+        }
+        if (template === "platformer") {
+          const entities = [
+            make("ground", "Ground", "Plane", [0,0,0], [18,1,4], ["Mesh","Collider"]),
+            make("platform-1", "Platform 1", "Box", [3,1.4,0], [2,.35,2], ["Mesh","Collider"]),
+            make("platform-2", "Platform 2", "Box", [6,2.8,0], [2,.35,2], ["Mesh","Collider"]),
+            make("platform-3", "Platform 3", "Box", [9,4.2,0], [2,.35,2], ["Mesh","Collider"]),
+            make("player", "Player", "Sphere", [-5,2,0], [1,1,1], ["Mesh","Collider","RigidBody","Script"])
+          ];
+          return { name: "Platformer", scriptLanguage: "lua", entities };
+        }
+        return {
+          name: "OzvyX Tutorial",
+          scriptLanguage: "lua",
+          entities: [
+            make("ground", "Ground", "Plane", [0,0,0], [8,1,8], ["Mesh","Collider"]),
+            make("moving-cube", "Moving Cube", "Box", [0,.6,0], [1,1,1], ["Mesh","Collider","RigidBody","Script"])
+          ]
+        };
+      };
       let project = initialProject();
       let selectedId = "cube";
       let tool = "translate";
@@ -1018,7 +1107,13 @@ end</textarea></div></div>
         log(`Deleted ${item.name}`);
       }
 
-      function renderAll() { renderHierarchy(); renderInspector(); draw(); }
+      function renderAll() {
+        const name = $(".project-name");
+        if (name) name.innerHTML = `${escapeHtml(project.name)} <span style="color:#687385">/</span> Scene`;
+        renderHierarchy();
+        renderInspector();
+        draw();
+      }
 
       function undo() {
         const previous = history.pop();
@@ -1087,6 +1182,7 @@ end</textarea></div></div>
             })) };
             selectedId = project.entities[0]?.id || null;
             saveLocal(); renderAll(); log(`Loaded ${file.name}`); notify("Project loaded");
+            $("#start-screen").hidden = true;
           } catch (error) { log(`Could not load project: ${error.message}`, "error"); notify("Invalid project file"); }
         };
         reader.onerror = () => log(`Could not read project: ${reader.error?.message || "unknown error"}`, "error");
@@ -1324,6 +1420,29 @@ end</textarea></div></div>
       $("#redo").addEventListener("click", redo);
       $("#save").addEventListener("click", saveProject);
       $("#load").addEventListener("click", () => $("#project-file").click());
+      $("#start-open").addEventListener("click", () => $("#project-file").click());
+      $("#start-continue").addEventListener("click", () => {
+        $("#start-screen").hidden = true;
+        notify("Blank editor ready");
+      });
+      document.querySelectorAll("[data-template]").forEach((button) => {
+        button.addEventListener("click", () => {
+          commit();
+          project = templateProject(button.dataset.template);
+          selectedId = project.entities[0]?.id || null;
+          if (button.dataset.template === "tutorial") {
+            const tutorial = project.entities.find((item) => item.name === "Moving Cube");
+            if (tutorial) $("#script").value = 'function update(dt)\n  local x, y, z = ozvyx.scene.get_position("moving-cube")\n  if ozvyx.input.key_down("d") then ozvyx.scene.move("moving-cube", x + dt * 2, y, z) end\nend';
+          }
+          saveLocal();
+          renderAll();
+          syncLineNumbers();
+          renderHighlightedCode();
+          $("#start-screen").hidden = true;
+          log(`Created ${project.name} template.`);
+          notify(`${project.name} ready`);
+        });
+      });
       $("#project-file").addEventListener("change", (event) => { const file = event.target.files[0]; if (file) loadProject(file); event.target.value = ""; });
       $("#search").addEventListener("input", renderHierarchy);
       $("#asset-input").addEventListener("change", (event) => { addAssetFiles(event.target.files); event.target.value = ""; });

@@ -66,3 +66,11 @@ The current Lua API methods are:
 Use **Import asset** to copy glTF/GLB, PNG/JPEG, WAV/OGG, or compiled `.wasm` files into the project. glTF sidecar buffers and images are copied with the model, and imported files are bundled in `.ozvyx` archives.
 
 For a Rust/C++/Go project, compile the game script to a freestanding WebAssembly module and import it as an asset. Attach it to a Script component in the Inspector. The module must export `memory`, `alloc(i32) -> i32`, and `update(i32, i32) -> i64`; `update` receives a UTF-8 JSON frame pointer and byte length and returns `(output_pointer << 32) | output_length`. The frame contains `delta`, `positions`, `keys`, `just_pressed_keys`, `mouse_buttons`, `touches`, `velocities`, `contacts`, and `collisions`. Return UTF-8 JSON shaped as `{"moves":[["entity-id",[x,y,z]]],"velocities":[["entity-id",[x,y,z]]],"audio":[["asset/path.wav",volume]]}`; each field may be omitted. This maps to the same scene, input, physics, audio, time, and collision-event data exposed as `ozvyx.*` in Lua, JavaScript, and Python. The module must not require WASI or other imported host functions. Each module is limited to 16 MiB of linear memory, 1,000,000 Wasm fuel per frame, and 1 MiB for input and output buffers. Rust/C++/Go compilation happens outside the editor; playtest runs the imported module directly.
+
+## Stage 4
+
+The native and browser editors open a start screen with Blank, Obby, Arena, Platformer, and Tutorial projects. Templates create real scene entities, colliders, rigid bodies, and scripts where appropriate; they can be edited, played, saved, loaded, and exported immediately.
+
+The tutorial template includes a Lua movement script using `ozvyx.input` and `ozvyx.scene`; Obby contains staggered platforms and a finish zone; Arena adds a floor and barriers; Platformer creates a ground and elevated platforms.
+
+Heavy script runtimes remain lazy: Lua, QuickJS, RustPython, or Wasmi is instantiated only for the selected project language, and adapters are dropped on Stop. Bevy primitive meshes and materials are reused across entities, and audio is only loaded when a source or script request is active.

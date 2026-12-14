@@ -193,6 +193,228 @@ impl Default for Project {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ProjectTemplate {
+    Blank,
+    Obby,
+    Arena,
+    Platformer,
+    Tutorial,
+}
+
+fn entity_with_components(
+    name: &str,
+    kind: PrimitiveKind,
+    position: [f32; 3],
+    scale: [f32; 3],
+    components: Vec<ComponentData>,
+) -> EntityData {
+    let mut entity = EntityData::primitive(name, kind);
+    entity.transform.pos = position;
+    entity.transform.scale = scale;
+    entity.components.extend(components);
+    entity
+}
+
+fn template_project(template: ProjectTemplate) -> Project {
+    let project = match template {
+        ProjectTemplate::Blank => Project::default(),
+        ProjectTemplate::Obby => {
+            let mut project = Project {
+                name: "Obby Challenge".into(),
+                package_id: "com.ozvyx.obby".into(),
+                script_language: "lua".into(),
+                assets: Vec::new(),
+                entities: Vec::new(),
+            };
+            project.entities.push(entity_with_components(
+                "Finish",
+                PrimitiveKind::Box,
+                [0.0, 0.5, 12.0],
+                [3.0, 1.0, 3.0],
+                vec![ComponentData::Collider {
+                    shape: ColliderShape::Box,
+                    is_trigger: true,
+                }],
+            ));
+            for index in 0..9 {
+                let z = index as f32 * 1.5 - 6.0;
+                let x = if index % 2 == 0 { 0.0 } else { 1.5 };
+                project.entities.push(entity_with_components(
+                    &format!("Platform {}", index + 1),
+                    PrimitiveKind::Box,
+                    [x, 0.25, z],
+                    [2.2, 0.5, 1.2],
+                    vec![ComponentData::Collider {
+                        shape: ColliderShape::Box,
+                        is_trigger: false,
+                    }],
+                ));
+            }
+            project.entities.push(entity_with_components(
+                "Player",
+                PrimitiveKind::Box,
+                [0.0, 1.2, -7.5],
+                [1.0, 1.0, 1.0],
+                vec![
+                    ComponentData::Collider {
+                        shape: ColliderShape::Box,
+                        is_trigger: false,
+                    },
+                    ComponentData::RigidBody {
+                        mass: 1.0,
+                        use_gravity: true,
+                    },
+                ],
+            ));
+            project
+        }
+        ProjectTemplate::Arena => {
+            let mut project = Project {
+                name: "Arena".into(),
+                package_id: "com.ozvyx.arena".into(),
+                script_language: "lua".into(),
+                assets: Vec::new(),
+                entities: Vec::new(),
+            };
+            project.entities.push(entity_with_components(
+                "Arena Floor",
+                PrimitiveKind::Plane,
+                [0.0, 0.0, 0.0],
+                [12.0, 1.0, 12.0],
+                vec![ComponentData::Collider {
+                    shape: ColliderShape::Box,
+                    is_trigger: false,
+                }],
+            ));
+            for (index, position) in [
+                [-4.0, 1.0, -4.0],
+                [4.0, 1.0, -4.0],
+                [-4.0, 1.0, 4.0],
+                [4.0, 1.0, 4.0],
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                project.entities.push(entity_with_components(
+                    &format!("Barrier {}", index + 1),
+                    PrimitiveKind::Box,
+                    position,
+                    [1.5, 2.0, 1.5],
+                    vec![ComponentData::Collider {
+                        shape: ColliderShape::Box,
+                        is_trigger: false,
+                    }],
+                ));
+            }
+            project
+        }
+        ProjectTemplate::Platformer => {
+            let mut project = Project {
+                name: "Platformer".into(),
+                package_id: "com.ozvyx.platformer".into(),
+                script_language: "lua".into(),
+                assets: Vec::new(),
+                entities: Vec::new(),
+            };
+            project.entities.push(entity_with_components(
+                "Ground",
+                PrimitiveKind::Plane,
+                [0.0, 0.0, 0.0],
+                [18.0, 1.0, 4.0],
+                vec![ComponentData::Collider {
+                    shape: ColliderShape::Box,
+                    is_trigger: false,
+                }],
+            ));
+            for (index, position) in [[3.0, 1.4, 0.0], [6.0, 2.8, 0.0], [9.0, 4.2, 0.0]]
+                .into_iter()
+                .enumerate()
+            {
+                project.entities.push(entity_with_components(
+                    &format!("Platform {}", index + 1),
+                    PrimitiveKind::Box,
+                    position,
+                    [2.0, 0.35, 2.0],
+                    vec![ComponentData::Collider {
+                        shape: ColliderShape::Box,
+                        is_trigger: false,
+                    }],
+                ));
+            }
+            project.entities.push(entity_with_components(
+                "Player",
+                PrimitiveKind::Sphere,
+                [-5.0, 2.0, 0.0],
+                [1.0, 1.0, 1.0],
+                vec![
+                    ComponentData::Collider {
+                        shape: ColliderShape::Sphere,
+                        is_trigger: false,
+                    },
+                    ComponentData::RigidBody {
+                        mass: 1.0,
+                        use_gravity: true,
+                    },
+                ],
+            ));
+            project
+        }
+        ProjectTemplate::Tutorial => {
+            let mut project = Project {
+                name: "OzvyX Tutorial".into(),
+                package_id: "com.ozvyx.tutorial".into(),
+                script_language: "lua".into(),
+                assets: Vec::new(),
+                entities: Vec::new(),
+            };
+            project.entities.push(entity_with_components(
+                "Ground",
+                PrimitiveKind::Plane,
+                [0.0, 0.0, 0.0],
+                [8.0, 1.0, 8.0],
+                vec![ComponentData::Collider {
+                    shape: ColliderShape::Box,
+                    is_trigger: false,
+                }],
+            ));
+            let player_id = next_id();
+            project.entities.push(EntityData {
+                id: player_id.clone(),
+                name: "Moving Cube".into(),
+                parent_id: None,
+                transform: TransformData {
+                    pos: [0.0, 0.6, 0.0],
+                    rot: [0.0, 0.0, 0.0],
+                    scale: [1.0, 1.0, 1.0],
+                },
+                components: vec![
+                    ComponentData::Mesh {
+                        primitive: PrimitiveKind::Box,
+                        texture: None,
+                    },
+                    ComponentData::Collider {
+                        shape: ColliderShape::Box,
+                        is_trigger: false,
+                    },
+                    ComponentData::RigidBody {
+                        mass: 1.0,
+                        use_gravity: true,
+                    },
+                    ComponentData::Script {
+                        lang: "lua".into(),
+                        source: format!(
+                            "function update(dt)\n  local x, y, z = ozvyx.scene.get_position(\"{player_id}\")\n  if ozvyx.input.key_down(\"d\") then ozvyx.scene.move(\"{player_id}\", x + dt * 2, y, z) end\n  if ozvyx.input.key_down(\"a\") then ozvyx.scene.move(\"{player_id}\", x - dt * 2, y, z) end\nend\n"
+                        ),
+                    },
+                ],
+            });
+            project
+        }
+    };
+    project
+}
+
 #[derive(Resource, Default)]
 struct SceneState {
     project: Project,
@@ -222,6 +444,8 @@ struct SceneState {
     build_status: String,
     build_logs: Vec<String>,
     build_monitor: Option<BuildMonitor>,
+    show_start_screen: bool,
+    tutorial_seen: bool,
 }
 
 struct BuildMonitor {
@@ -2084,6 +2308,10 @@ fn main() {
     state.export_version = "1.0.0".into();
     state.export_output = "dist/game-debug.apk".into();
     state.export_icon.clear();
+    #[cfg(not(target_os = "android"))]
+    {
+        state.show_start_screen = true;
+    }
     prepare_android_data_directory(&mut state);
     App::new()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
@@ -2483,6 +2711,85 @@ fn editor_ui(
     keys: Res<ButtonInput<KeyCode>>,
 ) -> Result<(), bevy::ecs::error::BevyError> {
     let ctx = contexts.ctx_mut()?;
+    if state.show_start_screen && !state.exported_game {
+        egui::Window::new("Welcome to OzvyX")
+            .title_bar(false)
+            .resizable(false)
+            .collapsible(false)
+            .default_size([760.0, 500.0])
+            .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
+            .show(ctx, |ui| {
+                ui.add_space(28.0);
+                ui.vertical_centered(|ui| {
+                    ui.label(
+                        egui::RichText::new("◆ OzvyX Studio")
+                            .size(28.0)
+                            .strong()
+                            .color(egui::Color32::from_rgb(145, 190, 255)),
+                    );
+                    ui.add_space(6.0);
+                    ui.label(
+                        egui::RichText::new("Create a new 3D game")
+                            .size(16.0)
+                            .color(egui::Color32::from_rgb(194, 202, 216)),
+                    );
+                });
+                ui.add_space(24.0);
+                egui::Grid::new("start-template-grid")
+                    .num_columns(3)
+                    .spacing(egui::vec2(14.0, 14.0))
+                    .show(ui, |ui| {
+                        for (template, title, subtitle) in [
+                            (
+                                ProjectTemplate::Blank,
+                                "Blank project",
+                                "Start from a clean scene",
+                            ),
+                            (ProjectTemplate::Obby, "Obby", "Platforms and a finish zone"),
+                            (ProjectTemplate::Arena, "Arena", "Arena floor and barriers"),
+                            (
+                                ProjectTemplate::Platformer,
+                                "Platformer",
+                                "Ground and jump platforms",
+                            ),
+                            (
+                                ProjectTemplate::Tutorial,
+                                "Tutorial",
+                                "Learn movement with Lua",
+                            ),
+                        ] {
+                            let response = ui.add_sized(
+                                [220.0, 118.0],
+                                egui::Button::new(
+                                    egui::RichText::new(format!("{title}\n\n{subtitle}"))
+                                        .size(13.0),
+                                ),
+                            );
+                            if response.clicked() {
+                                state.push_undo();
+                                state.project = template_project(template);
+                                state.selected = None;
+                                state.tutorial_seen = template == ProjectTemplate::Tutorial;
+                                state.show_start_screen = false;
+                                state.log(ConsoleKind::Info, format!("Created {title} project"));
+                            }
+                        }
+                    });
+                ui.add_space(18.0);
+                ui.horizontal(|ui| {
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.button("Open .ozvyx").clicked() {
+                            load_project(&mut state);
+                            state.show_start_screen = false;
+                        }
+                        if ui.button("Continue without tutorial").clicked() {
+                            state.show_start_screen = false;
+                        }
+                    });
+                });
+            });
+        return Ok(());
+    }
     if state.exported_game {
         return Ok(());
     }
@@ -3042,6 +3349,39 @@ fn changed_drag(ui: &mut egui::Ui, _id: &str, value: &mut f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stage4_templates_create_complete_projects() {
+        for template in [
+            ProjectTemplate::Obby,
+            ProjectTemplate::Arena,
+            ProjectTemplate::Platformer,
+            ProjectTemplate::Tutorial,
+        ] {
+            let project = template_project(template);
+            assert!(!project.name.is_empty());
+            assert!(!project.package_id.is_empty());
+            assert!(!project.entities.is_empty());
+            assert_eq!(project.script_language, "lua");
+        }
+    }
+
+    #[test]
+    fn tutorial_template_contains_working_lua_movement_script() {
+        let project = template_project(ProjectTemplate::Tutorial);
+        let script = project.entities.iter().find_map(|entity| {
+            entity
+                .components
+                .iter()
+                .find_map(|component| match component {
+                    ComponentData::Script { source, .. } => Some(source.as_str()),
+                    _ => None,
+                })
+        });
+        let script = script.expect("tutorial should include a Lua Script component");
+        assert!(script.contains("ozvyx.input.key_down"));
+        assert!(script.contains("ozvyx.scene.move"));
+    }
 
     #[test]
     fn project_round_trips_through_json() {
