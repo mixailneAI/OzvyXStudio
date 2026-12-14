@@ -445,6 +445,316 @@
       .viewport-help { display: none; }
       .preview-banner { display: none; }
     }
+    /* OzvyX Studio visual refresh */
+    :root {
+      --bg: #0b0e13;
+      --panel: #11161e;
+      --panel-2: #171e29;
+      --line: #252e3b;
+      --muted: #8290a4;
+      --text: #e7edf7;
+      --blue: #83b9ff;
+      --blue-dark: #1d3859;
+      --green: #63e3b0;
+      --purple: #a793ff;
+      --surface: #151b24;
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 50% -40%, #21324c 0, transparent 62%),
+        var(--bg);
+      color: var(--text);
+      font-size: 12px;
+    }
+    button {
+      border-radius: 7px;
+      background: linear-gradient(180deg,#1c2430,#171d27);
+      border-color: #303b4b;
+      box-shadow: inset 0 1px #ffffff08;
+      transition: background .16s, border-color .16s, color .16s, box-shadow .16s, transform .16s;
+    }
+    button:hover {
+      background: linear-gradient(180deg,#273446,#202a38);
+      border-color: #465970;
+      box-shadow: 0 4px 14px #0003, inset 0 1px #ffffff0c;
+    }
+    button.primary {
+      color: #f3f8ff;
+      background: linear-gradient(135deg,#3988f4,#665ce2);
+      border-color: #6ea3f8;
+      box-shadow: 0 3px 14px #4e79ed42, inset 0 1px #ffffff40;
+    }
+    button.primary:hover {
+      background: linear-gradient(135deg,#4a99ff,#796ef2);
+      box-shadow: 0 5px 20px #5578ed65, inset 0 1px #ffffff55;
+    }
+    input, textarea, select {
+      border-radius: 7px;
+      border-color: #2b3544;
+      background-color: #0e131a;
+    }
+    ::selection { background: #537bc077; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 8px; background: #3a4658; background-clip: padding-box; }
+    ::-webkit-scrollbar-thumb:hover { background-color: #52647e; }
+    .app { grid-template-rows: 58px minmax(0,1fr) 26px; }
+    .toolbar {
+      gap: 8px;
+      padding: 0 17px;
+      background: #111720ed;
+      border-bottom: 1px solid #293546;
+      box-shadow: 0 8px 26px #0002;
+      backdrop-filter: blur(18px);
+    }
+    .brand { gap: 10px; padding-right: 13px; font-size: 14px; letter-spacing: -.5px; }
+    .brand-mark {
+      width: 30px; height: 30px;
+      border: 1px solid #9ec7ff5c;
+      border-radius: 9px;
+      background: linear-gradient(145deg,#a4d5ff,#7c87ff 58%,#b07bff);
+      color: #111a2b;
+      font-size: 19px;
+      box-shadow: 0 3px 14px #788dff42, inset 0 1px #fff9;
+    }
+    .project-name { font-size: 11px; color: #d4ddeb; border-left-color: #354052; }
+    .toolbar button { height: 32px; padding: 0 11px; font-size: 11px; font-weight: 600; }
+    .toolbar select { height: 32px; border-radius: 7px; }
+    .toolbar #play { min-width: 79px; }
+    .toolbar #stop { color: #e6a8b1; background: #261b22; border-color: #50313e; }
+    .toolbar #stop:hover { background: #39212b; border-color: #794252; }
+    .toolbar #export { color: #bdc9dc; background: #1a222e; border-color: #354357; }
+    .toolbar .toolbar-spacer { min-width: 5px; }
+    .build-status {
+      min-height: 29px; padding: 0 10px; gap: 8px;
+      border: 1px solid #2d403d; border-radius: 8px;
+      background: #14201f; color: #a8cabc;
+      font-size: 9px; letter-spacing: 1px; font-weight: 750;
+    }
+    .dot { background: var(--green); box-shadow: 0 0 0 4px #63e3b014, 0 0 13px #63e3b080; }
+    .workspace {
+      grid-template-columns: var(--left-width,258px) 5px minmax(280px,1fr) 5px var(--right-width,310px);
+      background: #0d1117;
+    }
+    .left-column, .inspector { background: #11161e; }
+    .left-column { border-right-color: #293240; }
+    .inspector { border-left-color: #293240; }
+    .pane { border-bottom-color: #252e3a; }
+    .pane-heading {
+      height: 40px; min-height: 40px; padding: 0 14px;
+      background: linear-gradient(90deg,#161d27,#121821);
+      color: #aebbd0;
+      font-size: 9px; letter-spacing: 1.1px;
+    }
+    .pane-heading > span:first-child::before {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: #8e9dff; box-shadow: 0 0 9px #8e9dff99;
+    }
+    .pane-heading button { width: 27px; height: 27px; border: 1px solid transparent; }
+    .search { height: 33px; border-radius: 8px; background: #0d1219; }
+    .tree { padding: 6px 9px 10px; }
+    .tree-row { height: 33px; border-radius: 7px; }
+    .tree-row.selected {
+      background: linear-gradient(90deg,#203653,#1c2a3c);
+      color: #f0f6ff;
+      box-shadow: inset 2px 0 #83b9ff, inset 0 0 0 1px #34506f;
+    }
+    .tree-tools { gap: 6px; background: #0f141b; }
+    .tree-tools button { min-height: 31px; border-radius: 7px; }
+    .asset-drop {
+      min-height: 112px;
+      border: 1px dashed #465774;
+      border-radius: 10px;
+      background:
+        radial-gradient(ellipse at 50% 0%,#23324a 0,transparent 72%),
+        #141a23;
+    }
+    .asset-drop::before { content: "↥"; display: block; margin: 0 auto 6px; color: #8dbaff; font-size: 22px; }
+    .asset-item { border-radius: 7px; }
+    .center {
+      grid-template-rows: 42px minmax(0,1fr) 230px;
+      background: #0d1117;
+    }
+    .viewport-toolbar, .editor-tabs {
+      background: #141a23;
+      border-bottom-color: #283240;
+    }
+    .viewport-toolbar { gap: 7px; padding: 0 14px; }
+    .viewport-label { color: #cad5e5; letter-spacing: 1px; font-size: 9px; }
+    .viewport-toolbar button { min-height: 28px; border-radius: 7px; }
+    .viewport-toolbar button.active { background: #203652; border-color: #5279a4; }
+    .viewport {
+      background:
+        radial-gradient(ellipse at 50% 37%,#202c3d 0%,#151c27 44%,#0e131a 100%);
+    }
+    .viewport::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .16;
+      background-image: linear-gradient(#64758b20 1px,transparent 1px),linear-gradient(90deg,#64758b20 1px,transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(180deg,#000 0%,transparent 84%);
+    }
+    .viewport::after {
+      background: linear-gradient(180deg,#ffffff06,transparent 23%,transparent 78%,#080b11b8);
+    }
+    .viewport-hud {
+      border-color: #8293ac36;
+      border-radius: 8px;
+      background: #111923d9;
+      box-shadow: 0 5px 20px #0003;
+    }
+    .axis-widget { filter: drop-shadow(0 2px 5px #0008); }
+    .editor {
+      border-top-color: #303949;
+      background: #11161e;
+    }
+    .editor-tabs { background: #151b24; }
+    .tab { cursor: pointer; }
+    .tab.active { border-bottom-color: #8bbaff; }
+    .editor-meta { padding: 4px 8px; border: 1px solid #2d3848; border-radius: 6px; }
+    .code-area { background: #0f141b; }
+    .line-numbers { background: #111720; }
+    .code-editor { background: #11161e; }
+    .inspector { background: #11161e; }
+    .entity-name {
+      height: 38px; border-color: #344153; border-radius: 8px;
+      background: #0d1219; font-size: 13px;
+    }
+    .section { border-top-color: #252e3a; }
+    .section-head { color: #cbd5e3; }
+    .axis-input { border-radius: 6px; }
+    .add-component { border-radius: 8px; }
+    .statusbar {
+      background: #111720; border-top-color: #293240;
+      color: #8d9aab;
+    }
+    .status-good { color: #77dfb0; }
+    .preview-banner {
+      border-color: #35445a; border-radius: 7px;
+      background: #151d29eb; color: #b7c8df;
+      box-shadow: 0 5px 18px #0003;
+    }
+    .toast { border-radius: 9px; }
+    .panel-splitter { background: #121821; }
+    .panel-splitter:hover, .panel-splitter.dragging { background: #24354b; }
+    .empty { color: #8c9aaf; }
+    .start-screen {
+      overflow: auto;
+      background:
+        radial-gradient(ellipse at 18% 0%,#273861 0,transparent 40%),
+        radial-gradient(ellipse at 90% 85%,#332254 0,transparent 38%),
+        #090c12;
+    }
+    .start-screen::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .17;
+      background-image: linear-gradient(#a7b9d315 1px,transparent 1px),linear-gradient(90deg,#a7b9d315 1px,transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center,#000,transparent 78%);
+    }
+    .start-card {
+      position: relative; width: min(940px,calc(100vw - 40px));
+      padding: clamp(24px,4vw,48px);
+      border-color: #384459;
+      border-radius: 22px;
+      background: linear-gradient(145deg,#171f2beF,#10151def);
+      box-shadow: 0 32px 100px #000a, inset 0 1px #ffffff12;
+      backdrop-filter: blur(20px);
+    }
+    .start-title {
+      font-size: clamp(25px,4vw,38px);
+      letter-spacing: -1.5px;
+      background: linear-gradient(110deg,#f3f7ff 15%,#a7c8ff 55%,#c2a8ff);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .start-subtitle { margin: 10px 0 30px; color: #a3b0c3; }
+    .template-grid { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 11px; }
+    .template-card {
+      position: relative; overflow: hidden;
+      min-height: 166px; padding: 14px;
+      border-color: #303b4b; border-radius: 13px;
+      background: linear-gradient(155deg,#1c2635,#151b25);
+      box-shadow: inset 0 1px #ffffff09;
+    }
+    .template-card::before {
+      content: ""; display: grid; place-items: center;
+      width: 42px; height: 42px; margin-bottom: 22px;
+      border: 1px solid #6a9deb36; border-radius: 12px;
+      background: linear-gradient(145deg,#273d5b,#252a43);
+      color: #a9ccff; font-size: 20px;
+      box-shadow: 0 6px 18px #0002;
+    }
+    .template-card[data-template="blank"]::before { content: "＋"; }
+    .template-card[data-template="obby"]::before { content: "↗"; color: #80e6c1; border-color: #69d7ac38; background: linear-gradient(145deg,#1f423d,#1b2c31); }
+    .template-card[data-template="arena"]::before { content: "⌘"; color: #ffcb85; border-color: #e0a45b38; background: linear-gradient(145deg,#45372a,#2e2830); }
+    .template-card[data-template="platformer"]::before { content: "▤"; color: #c4a8ff; border-color: #ae8cff38; background: linear-gradient(145deg,#392d52,#28253b); }
+    .template-card[data-template="tutorial"]::before { content: "⌘"; color: #83dafa; border-color: #69cde838; background: linear-gradient(145deg,#24404b,#202b3c); }
+    .template-card strong { display: block; margin-bottom: 6px; font-size: 13px; }
+    .template-card span { display: block; color: #94a3b8; font-size: 10px; line-height: 1.5; }
+    .template-card:hover {
+      transform: translateY(-4px);
+      border-color: #769ce0;
+      background: linear-gradient(155deg,#26354a,#192333);
+      box-shadow: 0 12px 30px #0004, inset 0 1px #ffffff12;
+    }
+    .start-actions { margin-top: 23px; }
+    .start-actions button { min-height: 38px; padding: 0 15px; }
+    .command-palette {
+      border-color: #52617a; border-radius: 13px;
+      background: #171e29f5;
+      backdrop-filter: blur(18px);
+    }
+    @media (max-width: 1150px) {
+      .template-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .template-card { min-height: 145px; }
+      .workspace { grid-template-columns: minmax(190px,var(--left-width,220px)) 5px minmax(0,1fr) 5px minmax(220px,var(--right-width,260px)); }
+    }
+    @media (max-width: 900px) and (max-height: 600px) {
+      .app { grid-template-rows: 48px minmax(0,1fr) 22px; }
+      .toolbar { padding: 0 8px; gap: 5px; }
+      .brand { font-size: 12px; }
+      .brand-mark { width: 25px; height: 25px; }
+      .toolbar #export, .project-name { display: none; }
+      .workspace { grid-template-columns: minmax(138px,20vw) 4px minmax(0,1fr) 4px minmax(176px,22vw); }
+      .center { grid-template-rows: 35px minmax(0,1fr) 128px; }
+      .viewport-help { display: none; }
+    }
+    @media (orientation: portrait) and (max-width: 700px) {
+      .app { grid-template-rows: 82px minmax(0,1fr) 23px; }
+      .toolbar {
+        display: flex; flex-wrap: wrap; align-content: center;
+        gap: 5px; padding: 5px 8px;
+        background: #111720f5;
+      }
+      .brand { flex: 1 0 120px; }
+      .toolbar #play { min-width: 62px; }
+      .toolbar #undo, .toolbar #redo { display: none; }
+      .toolbar button { height: 28px; padding: 0 9px; }
+      .build-status { min-height: 26px; }
+      .workspace {
+        grid-template-columns: minmax(0,1fr);
+        grid-template-rows: minmax(0,1.35fr) minmax(0,.75fr);
+      }
+      .center { grid-template-rows: 35px minmax(0,1fr) 112px; }
+      .inspector { min-height: 0; }
+      .inspector .pane-heading { height: 32px; min-height: 32px; }
+      .entity-name { height: 32px; }
+      .section-head { height: 31px; }
+      .section-body { padding-bottom: 5px; }
+      .axis-row { margin: 3px 0; }
+      .axis-input { height: 27px; }
+      .add-component { min-height: 30px; margin: 6px 10px; }
+      .start-card { width: calc(100vw - 20px); padding: 24px 16px; }
+      .template-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+      .template-card { min-height: 122px; padding: 11px; }
+      .template-card::before { width: 34px; height: 34px; margin-bottom: 12px; }
+      .start-subtitle { margin-bottom: 20px; font-size: 12px; }
+    }
+    @media (max-width: 380px) and (orientation: portrait) {
+      .toolbar { gap: 4px; padding-inline: 6px; }
+      .brand { flex-basis: 110px; font-size: 12px; }
+      .toolbar button { padding: 0 7px; font-size: 10px; }
+      .scene-drawer-toggle { padding-inline: 6px !important; }
+      .build-status { padding: 0 7px; font-size: 8px; }
+      .editor-meta { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -452,7 +762,7 @@
     <div class="start-card">
       <h1 class="start-title">◆ OzvyX Studio</h1>
       <p class="start-subtitle">Choose a starting point for your 3D game</p>
-      <div class="template-grid">
+      <div id="template-grid" class="template-grid">
         <button class="template-card" data-template="blank"><strong>Blank project</strong><span>Start from a clean scene</span></button>
         <button class="template-card" data-template="obby"><strong>Obby</strong><span>Platforms and a finish zone</span></button>
         <button class="template-card" data-template="arena"><strong>Arena</strong><span>Arena floor and barriers</span></button>
@@ -553,6 +863,7 @@ end</textarea></div></div>
   <div id="toast" class="toast" role="status"></div>
   <div id="add-menu" class="menu"><button data-create="Box">Box</button><button data-create="Sphere">Sphere</button><button data-create="Cylinder">Cylinder</button><button data-create="Plane">Plane</button></div>
   <input id="project-file" type="file" accept=".json,.ozvyx,application/json,application/zip" hidden>
+  <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
   <script>
     (() => {
       "use strict";
@@ -1451,23 +1762,39 @@ end</textarea></div></div>
         $("#start-screen").hidden = true;
         notify("Blank editor ready");
       });
-      document.querySelectorAll("[data-template]").forEach((button) => {
-        button.addEventListener("click", () => {
-          commit();
-          project = templateProject(button.dataset.template);
-          selectedId = project.entities[0]?.id || null;
-          if (button.dataset.template === "tutorial") {
-            const tutorial = project.entities.find((item) => item.name === "Moving Cube");
-            if (tutorial) $("#script").value = 'function update(dt)\n  local x, y, z = ozvyx.scene.get_position("moving-cube")\n  if ozvyx.input.key_down("d") then ozvyx.scene.move("moving-cube", x + dt * 2, y, z) end\nend';
-          }
-          saveLocal();
-          renderAll();
-          syncLineNumbers();
-          renderHighlightedCode();
-          $("#start-screen").hidden = true;
-          log(`Created ${project.name} template.`);
-          notify(`${project.name} ready`);
-        });
+      if (window.Vue?.createApp) {
+        Vue.createApp({
+          data: () => ({
+            templates: [
+              { id: "blank", title: "Blank project", description: "Start from a clean scene" },
+              { id: "obby", title: "Obby", description: "Platforms and a finish zone" },
+              { id: "arena", title: "Arena", description: "Arena floor and barriers" },
+              { id: "platformer", title: "Platformer", description: "Ground and jump platforms" },
+              { id: "tutorial", title: "Tutorial", description: "Learn movement with Lua" }
+            ]
+          }),
+          template: `<button v-for="item in templates" :key="item.id" class="template-card" :data-template="item.id"><strong>{{ item.title }}</strong><span>{{ item.description }}</span></button>`
+        }).mount("#template-grid");
+      } else {
+        log("Vue could not be loaded; using the built-in project template list.", "warn");
+      }
+      $("#template-grid").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-template]");
+        if (!button) return;
+        commit();
+        project = templateProject(button.dataset.template);
+        selectedId = project.entities[0]?.id || null;
+        if (button.dataset.template === "tutorial") {
+          const tutorial = project.entities.find((item) => item.name === "Moving Cube");
+          if (tutorial) $("#script").value = 'function update(dt)\n  local x, y, z = ozvyx.scene.get_position("moving-cube")\n  if ozvyx.input.key_down("d") then ozvyx.scene.move("moving-cube", x + dt * 2, y, z) end\nend';
+        }
+        saveLocal();
+        renderAll();
+        syncLineNumbers();
+        renderHighlightedCode();
+        $("#start-screen").hidden = true;
+        log(`Created ${project.name} template.`);
+        notify(`${project.name} ready`);
       });
       const paletteCommands = [
         { title: "Play preview", shortcut: "P", action: () => startPlay() },
