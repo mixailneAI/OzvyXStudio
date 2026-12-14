@@ -22,7 +22,7 @@ cargo run -p ozvyx-studio
 
 Open `index.html` directly in a modern browser to inspect and interact with the editor layout without compiling Bevy. The viewport uses WebGL to render actual box, sphere, cylinder, and plane meshes with perspective, lighting, a ground grid, selection outline, and transform gizmos. The browser preview also includes a syntax-colored Lua editor, primitive creation, hierarchy, Inspector, drag-and-drop assets, local autosave, JSON project import/export, and basic undo/redo.
 
-The refreshed interface uses Vue 3 for the start-screen template picker when the pinned CDN build is available; built-in template cards remain usable offline. The layout adapts to both portrait and landscape phone screens; portrait mode keeps the viewport and Inspector usable without rotating the page. Right-drag (or one-finger drag on empty viewport space) orbits the camera, middle-drag pans, and the mouse wheel or trackpad scroll zooms.
+The refreshed interface uses Vue 3 for the start-screen template picker when the pinned CDN build is available; built-in template cards remain usable offline. The layout adapts to both portrait and landscape phone screens; portrait mode keeps the viewport and Inspector usable without rotating the page. Right-drag (or one-finger drag on empty viewport space) orbits the camera, middle/Shift-drag pans, and the mouse wheel or trackpad scroll zooms. In Translate mode, drag a colored gizmo axis to move the selected entity only along that world axis; dragging back moves it in the negative direction.
 
 The browser page is a visual preview, not the game runtime: Lua execution, native `.ozvyx` archives, and Android APK builds are provided by the Rust app.
 

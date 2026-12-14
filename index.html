@@ -824,7 +824,7 @@
           <button class="tool active" data-tool="translate" title="Translate (W)">↔ Move <kbd>W</kbd></button>
           <button class="tool" data-tool="rotate" title="Rotate (E)">⟳ Rotate <kbd>E</kbd></button>
           <button class="tool" data-tool="scale" title="Scale (R)">⤢ Scale <kbd>R</kbd></button>
-          <span class="viewport-help">Right-drag orbit · Middle-drag pan · Wheel zoom</span>
+          <span class="viewport-help" title="Drag a colored gizmo axis to move only along that world axis">Right-drag orbit · Middle-drag pan · Axis move · Wheel zoom</span>
         </div>
         <div class="viewport" id="viewport">
           <canvas id="scene" aria-label="Interactive 3D scene preview"></canvas>
@@ -1213,6 +1213,36 @@ end</textarea></div></div>
         return { x: (clipX/clipW+1)*width/2, y: (1-clipY/clipW)*height/2, depth: clipW };
       }
 
+      function projectGizmoAxis(item, axis, viewProjection, width, height) {
+        const worldLength = Math.max(.8, Math.max(...item.scale) * .9);
+        const end = item.pos.map((value, index) => value + (index === axis ? worldLength : 0));
+        const startScreen = projectPoint(item.pos, viewProjection, width, height);
+        const endScreen = projectPoint(end, viewProjection, width, height);
+        if (!Number.isFinite(startScreen.depth) || !Number.isFinite(endScreen.depth)) return null;
+        const dx = endScreen.x - startScreen.x, dy = endScreen.y - startScreen.y;
+        const screenLength = Math.hypot(dx, dy);
+        if (!Number.isFinite(screenLength) || screenLength < 6) return null;
+        return { startScreen, dx, dy, screenLength, worldLength };
+      }
+
+      function pickTranslateAxis(item, x, y, camera, width, height) {
+        let picked = null;
+        for (let axis = 0; axis < 3; axis++) {
+          const segment = projectGizmoAxis(item, axis, camera.viewProjection, width, height);
+          if (!segment) continue;
+          const { startScreen, dx, dy, screenLength } = segment;
+          const lengthSquared = screenLength * screenLength;
+          const t = ((x - startScreen.x) * dx + (y - startScreen.y) * dy) / lengthSquared;
+          if (t < .12 || t > 1.3) continue;
+          const distance = Math.hypot(
+            x - (startScreen.x + dx * t),
+            y - (startScreen.y + dy * t)
+          );
+          if (distance <= 12 && (!picked || distance < picked.distance)) picked = { axis, distance };
+        }
+        return picked?.axis ?? null;
+      }
+
       function bindMesh(mesh) {
         gl.bindBuffer(gl.ARRAY_BUFFER, mesh.positionBuffer);
         gl.enableVertexAttribArray(renderLocations.position);
@@ -1275,10 +1305,11 @@ end</textarea></div></div>
           { end:[x,y+length,z], color:[.45,.82,.59,1] },
           { end:[x,y,z+length], color:[.42,.66,1,1] }
         ];
-        for (const axis of axes) {
-          drawDynamicLines([...item.pos,...axis.end], axis.color, viewProjection);
+        for (const [index, axis] of axes.entries()) {
+          const color = drag?.mode === "axis-move" && drag.axis === index ? [1,.91,.58,1] : axis.color;
+          drawDynamicLines([...item.pos,...axis.end], color, viewProjection);
           const handle = { pos:axis.end, rot:[0,0,0], scale:[.12,.12,.12] };
-          drawMesh(meshes.get("Box"), transformMatrix(handle), viewProjection, axis.color, true);
+          drawMesh(meshes.get("Box"), transformMatrix(handle), viewProjection, color, true);
         }
       }
 
@@ -1574,6 +1605,24 @@ end</textarea></div></div>
         } else if (event.button === 1 || event.shiftKey) {
           drag = { mode: "pan", x: event.clientX, y: event.clientY };
         } else if (event.button === 0) {
+          const selected = entity();
+          const hasMesh = selected && (selected.components?.includes("Mesh")
+            || ["Box","Sphere","Cylinder","Plane"].includes(itemKind(selected)));
+          if (selected && tool === "translate" && hasMesh) {
+            const camera = cameraMatrices(canvas.width, canvas.height);
+            const axis = pickTranslateAxis(
+              selected,
+              event.clientX - rect.left,
+              event.clientY - rect.top,
+              camera,
+              rect.width,
+              rect.height
+            );
+            if (axis !== null) {
+              drag = { mode: "axis-move", axis, x: event.clientX, y: event.clientY, committed: false };
+              return;
+            }
+          }
           const nearest = project.entities
             .filter((candidate) => candidate._screen)
             .map((candidate) => ({
@@ -1595,12 +1644,35 @@ end</textarea></div></div>
         if (!drag) return;
         const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
         if (drag.mode === "orbit") {
-          orbit.yaw += dx * .008; orbit.pitch = Math.max(-1.35, Math.min(1.35, orbit.pitch + dy * .006));
+          orbit.yaw -= dx * .008; orbit.pitch = Math.max(-1.35, Math.min(1.35, orbit.pitch - dy * .006));
         } else if (drag.mode === "pan") {
           const camera = cameraMatrices(canvas.width, canvas.height);
           const worldPerPixel = 2 * camera.distance * Math.tan(Math.PI/6) / Math.max(1, canvas.clientHeight);
-          orbit.panX -= dx * worldPerPixel;
-          orbit.panY += dy * worldPerPixel;
+          orbit.panX += dx * worldPerPixel;
+          orbit.panY -= dy * worldPerPixel;
+        } else if (drag.mode === "axis-move") {
+          const item = entity();
+          if (!item) return;
+          const rect = canvas.getBoundingClientRect();
+          const camera = cameraMatrices(canvas.width, canvas.height);
+          const segment = projectGizmoAxis(
+            item,
+            drag.axis,
+            camera.viewProjection,
+            rect.width,
+            rect.height
+          );
+          if (!segment) {
+            drag.x = event.clientX;
+            drag.y = event.clientY;
+            return;
+          }
+          if (Math.abs(dx) + Math.abs(dy) > 0) {
+            if (!drag.committed) { commit(); drag.committed = true; }
+            const alongAxis = (dx * segment.dx + dy * segment.dy) / segment.screenLength;
+            item.pos[drag.axis] += alongAxis * segment.worldLength / segment.screenLength;
+            renderInspector();
+          }
         } else if (drag.mode === "move") {
           const item = entity(); if (!item) return;
           if (Math.abs(dx) + Math.abs(dy) > 0) {
@@ -1889,7 +1961,7 @@ end</textarea></div></div>
       canvas.addEventListener("pointerdown", canvasPointerDown);
       canvas.addEventListener("pointermove", canvasPointerMove);
       const finishCanvasDrag = () => {
-        if (drag?.mode === "move" && drag.committed) saveLocal();
+        if (["move", "axis-move"].includes(drag?.mode) && drag.committed) saveLocal();
         drag = null;
       };
       canvas.addEventListener("pointerup", finishCanvasDrag);
