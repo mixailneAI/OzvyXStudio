@@ -5,6 +5,7 @@ OzvyX Studio is a Rust + Bevy 3D game editor. Lua, embedded JavaScript, and embe
 ## Stage 1 controls
 
 - **W / E / R**: Translate / rotate / scale gizmo mode
+- **Ctrl/Cmd+P**: Open the Command Palette
 - **Right mouse**: Orbit viewport
 - **Middle mouse**: Pan viewport
 - **Mouse wheel**: Zoom viewport
@@ -70,6 +71,8 @@ For a Rust/C++/Go project, compile the game script to a freestanding WebAssembly
 ## Stage 4
 
 The native and browser editors open a start screen with Blank, Obby, Arena, Platformer, and Tutorial projects. Templates create real scene entities, colliders, rigid bodies, and scripts where appropriate; they can be edited, played, saved, loaded, and exported immediately.
+
+Press **Ctrl/Cmd+P** to open the Command Palette. It provides Play, Stop, Save, Load, Export, Undo/Redo, and direct switching to all Stage 4 project templates.
 
 The tutorial template includes a Lua movement script using `ozvyx.input` and `ozvyx.scene`; Obby contains staggered platforms and a finish zone; Arena adds a floor and barriers; Platformer creates a ground and elevated platforms.
 

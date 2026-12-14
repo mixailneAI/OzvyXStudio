@@ -445,6 +445,7 @@ struct SceneState {
     build_logs: Vec<String>,
     build_monitor: Option<BuildMonitor>,
     show_start_screen: bool,
+    show_command_palette: bool,
     tutorial_seen: bool,
 }
 
@@ -2711,6 +2712,15 @@ fn editor_ui(
     keys: Res<ButtonInput<KeyCode>>,
 ) -> Result<(), bevy::ecs::error::BevyError> {
     let ctx = contexts.ctx_mut()?;
+    if keys.pressed(KeyCode::ControlLeft) && keys.just_pressed(KeyCode::KeyP)
+        || keys.pressed(KeyCode::SuperLeft) && keys.just_pressed(KeyCode::KeyP)
+        || keys.pressed(KeyCode::SuperRight) && keys.just_pressed(KeyCode::KeyP)
+    {
+        state.show_command_palette = !state.show_command_palette;
+    }
+    if keys.just_pressed(KeyCode::Escape) && state.show_command_palette {
+        state.show_command_palette = false;
+    }
     if state.show_start_screen && !state.exported_game {
         egui::Window::new("Welcome to OzvyX")
             .title_bar(false)
@@ -2789,6 +2799,66 @@ fn editor_ui(
                 });
             });
         return Ok(());
+    }
+    if state.show_command_palette && !state.exported_game {
+        let mut palette_open = true;
+        egui::Window::new("Command Palette")
+            .open(&mut palette_open)
+            .resizable(false)
+            .collapsible(false)
+            .default_size([430.0, 320.0])
+            .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, -40.0))
+            .show(ctx, |ui| {
+                ui.label(
+                    egui::RichText::new("Type or choose a command")
+                        .color(egui::Color32::from_rgb(150, 160, 178)),
+                );
+                ui.add_space(8.0);
+                egui::ScrollArea::vertical()
+                    .max_height(250.0)
+                    .show(ui, |ui| {
+                        if ui.button("▶ Play / start playtest").clicked() {
+                            state.start_play();
+                            state.show_command_palette = false;
+                        }
+                        if ui.button("■ Stop / restore scene").clicked() {
+                            state.stop_play();
+                            state.show_command_palette = false;
+                        }
+                        if ui.button("Save project (.ozvyx)").clicked() {
+                            save_project(&mut state);
+                            state.show_command_palette = false;
+                        }
+                        if ui.button("Load project (.ozvyx)").clicked() {
+                            load_project(&mut state);
+                            state.show_command_palette = false;
+                        }
+                        if ui.button("Export Android APK").clicked() {
+                            state.show_export_panel = true;
+                            state.show_command_palette = false;
+                        }
+                        ui.separator();
+                        for (template, label) in [
+                            (ProjectTemplate::Blank, "New Blank project"),
+                            (ProjectTemplate::Obby, "New Obby project"),
+                            (ProjectTemplate::Arena, "New Arena project"),
+                            (ProjectTemplate::Platformer, "New Platformer project"),
+                            (ProjectTemplate::Tutorial, "Open Tutorial project"),
+                        ] {
+                            if ui.button(label).clicked() {
+                                state.push_undo();
+                                state.project = template_project(template);
+                                state.selected = None;
+                                state.tutorial_seen = template == ProjectTemplate::Tutorial;
+                                state.show_command_palette = false;
+                                state.log(ConsoleKind::Info, format!("Created {label}"));
+                            }
+                        }
+                    });
+            });
+        if !palette_open {
+            state.show_command_palette = false;
+        }
     }
     if state.exported_game {
         return Ok(());
