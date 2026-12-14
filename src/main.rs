@@ -595,7 +595,7 @@ impl SceneState {
         let project_language = self.project.script_language.clone();
         if !matches!(
             project_language.as_str(),
-            "lua" | "javascript" | "python" | "rust-wasm" | "cpp-wasm" | "go-wasm"
+            "lua" | "javascript" | "python" | "rust-wasm" | "cpp-wasm" | "go-wasm" | "kotlin-wasm"
         ) {
             self.log(
                 ConsoleKind::Error,
@@ -666,18 +666,20 @@ impl SceneState {
                     return;
                 }
             },
-            "rust-wasm" | "cpp-wasm" | "go-wasm" => match WasmAdapter::new(&scripts) {
-                Ok(adapter) => self.wasm = Some(adapter),
-                Err(error) => {
-                    self.playing = false;
-                    self.play_snapshot = None;
-                    self.log(
-                        ConsoleKind::Error,
-                        format!("WASM runtime failed to start: {error}"),
-                    );
-                    return;
+            "rust-wasm" | "cpp-wasm" | "go-wasm" | "kotlin-wasm" => {
+                match WasmAdapter::new(&scripts) {
+                    Ok(adapter) => self.wasm = Some(adapter),
+                    Err(error) => {
+                        self.playing = false;
+                        self.play_snapshot = None;
+                        self.log(
+                            ConsoleKind::Error,
+                            format!("WASM runtime failed to start: {error}"),
+                        );
+                        return;
+                    }
                 }
-            },
+            }
             _ => unreachable!("script language checked above"),
         }
         self.log(ConsoleKind::Info, "Play started");
@@ -2688,7 +2690,7 @@ fn execute_play_update(
             &collisions,
             &active_contacts,
         ),
-        "rust-wasm" | "cpp-wasm" | "go-wasm" => execute_wasm_update(
+        "rust-wasm" | "cpp-wasm" | "go-wasm" | "kotlin-wasm" => execute_wasm_update(
             &mut state,
             time.delta_secs(),
             &input,
@@ -2942,6 +2944,7 @@ fn editor_ui(
                         ui.selectable_value(&mut language, "rust-wasm".into(), "Rust (WASM)");
                         ui.selectable_value(&mut language, "cpp-wasm".into(), "C++ (WASM)");
                         ui.selectable_value(&mut language, "go-wasm".into(), "Go (WASM)");
+                        ui.selectable_value(&mut language, "kotlin-wasm".into(), "Kotlin (WASM)");
                         if language != state.project.script_language {
                             state.push_undo();
                             state.project.script_language = language.clone();

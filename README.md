@@ -24,6 +24,8 @@ Open `index.html` directly in a modern browser to inspect and interact with the 
 
 The refreshed interface uses Vue 3 for the start-screen template picker when the pinned CDN build is available; built-in template cards remain usable offline. The layout adapts to both portrait and landscape phone screens; portrait mode keeps the viewport and Inspector usable without rotating the page. Right-drag (or one-finger drag on empty viewport space) orbits the camera, middle/Shift-drag pans, and the mouse wheel or trackpad scroll zooms. In Translate mode, drag a colored gizmo axis to move the selected entity only along that world axis; dragging back moves it in the negative direction.
 
+The browser preview exports real stored `.ozvyx` ZIP archives containing `project.json`, `scene.json`, `scripts/`, and `assets/`. It imports browser-created ZIPs, native `.ozvyx` archives when the browser supports raw-DEFLATE decompression, and legacy JSON project files.
+
 The browser page is a visual preview, not the game runtime: Lua execution, native `.ozvyx` archives, and Android APK builds are provided by the Rust app.
 
 ## Android APK export
@@ -49,7 +51,7 @@ cargo run --bin ozvyx -- build path/to/game.ozvyx \
 
 Scripts execute in the native Bevy playtest. Add a `RigidBody` and `Collider` to an entity to enable gravity and collision resolution; imported planes act as static ground. Collision shapes are axis-aligned boxes or spheres, and trigger colliders report contacts without resolving them.
 
-The project language selector offers Lua, JavaScript, Python, and Rust/C++/Go modules compiled to WebAssembly. Switching the project language updates each Script component's selected runtime; the script source itself is preserved.
+The project language selector offers Lua, JavaScript, Python, Rust/C++/Go/Kotlin modules compiled to WebAssembly. Switching the project language updates each Script component's selected runtime; the script source itself is preserved.
 
 JavaScript scripts define `function update(dt) { ... }`; the embedded QuickJS context persists for the duration of Play and is disposed on Stop. The `ozvyx` API is available with the same method names as Lua. `scene.get_position(id)` returns `[x, y, z]`, `input.touch_position(index)` uses zero-based indexing, and collision events are returned as `{a, b}` objects.
 

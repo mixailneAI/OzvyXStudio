@@ -789,13 +789,21 @@
       <button id="stop" title="Stop and restore scene">■ Stop</button>
       <span style="width:1px;height:20px;background:var(--line);margin:0 2px"></span>
       <label for="language" style="color:#8490a2;font-size:11px">Project script</label>
-      <select id="language" aria-label="Project script language"><option>Lua</option></select>
+      <select id="language" aria-label="Project script language">
+        <option value="lua">Lua</option>
+        <option value="javascript">JavaScript</option>
+        <option value="python">Python</option>
+        <option value="rust-wasm">Rust WASM</option>
+        <option value="cpp-wasm">C++ WASM</option>
+        <option value="go-wasm">Go WASM</option>
+        <option value="kotlin-wasm">Kotlin WASM</option>
+      </select>
       <div class="toolbar-spacer"></div>
       <button id="undo" title="Undo (Ctrl+Z)">↶</button>
       <button id="redo" title="Redo (Ctrl+Y)">↷</button>
       <button id="save">Save</button>
       <button id="load">Load</button>
-      <button id="export" disabled title="APK export is built by the native Rust/Android toolchain in Stage 3">APK · Native build</button>
+      <button id="export" title="Export a real .ozvyx ZIP project">Export .ozvyx</button>
       <div class="build-status"><span class="dot"></span><span id="state-label">READY</span></div>
     </header>
     <section class="workspace">
@@ -812,7 +820,7 @@
           <div class="pane-heading"><span>Assets</span><span class="spacer"></span><button class="icon-button" id="import-assets" title="Import asset files">＋</button></div>
           <div class="asset-content">
             <label class="asset-drop" for="asset-input"><span><strong>Drop files or click to import</strong>glTF · PNG · JPG · WAV · OGG</span></label>
-            <input id="asset-input" type="file" accept=".gltf,.glb,.png,.jpg,.jpeg,.wav,.ogg" multiple hidden>
+            <input id="asset-input" type="file" accept=".gltf,.glb,.png,.jpg,.jpeg,.wav,.ogg,.wasm" multiple hidden>
             <div class="asset-list" id="asset-list"><div class="asset-item"><span>▧</span><span>Starter Scene</span><span>scene</span></div></div>
           </div>
         </section>
@@ -880,6 +888,7 @@ end</textarea></div></div>
       const initialProject = () => ({
         name: "Untitled Game",
         scriptLanguage: "lua",
+        assets: [],
         entities: [
           { id: "cube", name: "Cube", kind: "Box", parentId: null, pos: [0, 0.6, 0], rot: [0, 0, 0], scale: [1, 1, 1], components: ["Mesh", "Script"] },
           { id: "ground", name: "Ground", kind: "Plane", parentId: null, pos: [0, -0.02, 0], rot: [0, 0, 0], scale: [7, 1, 7], components: ["Mesh"] },
@@ -966,7 +975,22 @@ end</textarea></div></div>
 
       function saveLocal() {
         try {
-          localStorage.setItem("ozvyx-preview-project", JSON.stringify(project));
+          const serialized = {
+            ...project,
+            assets: (project.assets || []).map((asset) => {
+              if (asset.data instanceof ArrayBuffer) {
+                const bytes = new Uint8Array(asset.data);
+                let binary = "";
+                const chunkSize = 0x8000;
+                for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+                  binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+                }
+                return {...asset, data: undefined, base64: btoa(binary)};
+              }
+              return {...asset, data: undefined};
+            })
+          };
+          localStorage.setItem("ozvyx-preview-project", JSON.stringify(serialized));
           $(".status-good").textContent = "● Scene saved";
         } catch (error) {
           $(".status-good").textContent = "● Save unavailable";
@@ -1522,39 +1546,153 @@ end</textarea></div></div>
       }
 
       function saveProject() {
-        const blob = new Blob([JSON.stringify(project, null, 2)], { type: "application/json" });
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = `${project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "project"}.ozvyx.json`;
-        link.click();
-        URL.revokeObjectURL(link.href);
-        saveLocal(); log("Project JSON downloaded. Native app saves the full .ozvyx bundle."); notify("Project saved");
+        void exportOzvyxProject();
       }
 
-      function loadProject(file) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const data = JSON.parse(String(reader.result));
-            if (!data || !Array.isArray(data.entities)) throw new Error("Missing entities array");
-            commit();
-            project = { name: data.name || "Imported Project", scriptLanguage: data.scriptLanguage || "lua", entities: data.entities.map((item) => ({
-              id: String(item.id || `entity-${Date.now()}-${Math.random()}`),
-              name: String(item.name || "Entity"),
-              kind: ["Box","Sphere","Cylinder","Plane","Light","Camera"].includes(item.kind) ? item.kind : "Box",
-              parentId: item.parentId || item.parent_id || null,
-              pos: Array.isArray(item.pos) ? item.pos : item.transform?.pos || [0,.6,0],
-              rot: Array.isArray(item.rot) ? item.rot : item.transform?.rot || [0,0,0],
-              scale: Array.isArray(item.scale) ? item.scale : item.transform?.scale || [1,1,1],
-              components: Array.isArray(item.components) ? item.components.map((component) => typeof component === "string" ? component : component.type || "Mesh") : ["Mesh"]
-            })) };
-            selectedId = project.entities[0]?.id || null;
-            saveLocal(); renderAll(); log(`Loaded ${file.name}`); notify("Project loaded");
-            $("#start-screen").hidden = true;
-          } catch (error) { log(`Could not load project: ${error.message}`, "error"); notify("Invalid project file"); }
+      const crcTable = (() => {
+        const table = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let value = n;
+          for (let k = 0; k < 8; k++) value = (value & 1) ? (0xedb88320 ^ (value >>> 1)) : (value >>> 1);
+          table[n] = value >>> 0;
+        }
+        return table;
+      })();
+
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (const byte of bytes) crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+      function uint16(value) { return [value & 0xff, (value >>> 8) & 0xff]; }
+      function uint32(value) { return [value & 0xff, (value >>> 8) & 0xff, (value >>> 16) & 0xff, (value >>> 24) & 0xff]; }
+      function concatBytes(parts) {
+        const size = parts.reduce((sum, part) => sum + part.length, 0);
+        const output = new Uint8Array(size);
+        let offset = 0;
+        for (const part of parts) { output.set(part, offset); offset += part.length; }
+        return output;
+      }
+      function createStoredZip(entries) {
+        const encoder = new TextEncoder();
+        const localParts = [], centralParts = [];
+        let offset = 0;
+        for (const entry of entries) {
+          const name = encoder.encode(entry.name);
+          const data = typeof entry.data === "string" ? encoder.encode(entry.data) : entry.data;
+          const crc = crc32(data);
+          const localHeader = concatBytes([
+            new Uint8Array([0x50,0x4b,0x03,0x04]), uint16(20), uint16(0), uint16(0),
+            uint16(0), uint16(0), uint32(crc), uint32(data.length), uint32(data.length),
+            uint16(name.length), uint16(0), name
+          ]);
+          localParts.push(localHeader, data);
+          centralParts.push(concatBytes([
+            new Uint8Array([0x50,0x4b,0x01,0x02]), uint16(20), uint16(20), uint16(0),
+            uint16(0), uint16(0), uint16(0), uint32(crc), uint32(data.length), uint32(data.length),
+            uint16(name.length), uint16(0), uint16(0), uint16(0), uint16(0), uint32(0), uint32(offset), name
+          ]));
+          offset += localHeader.length + data.length;
+        }
+        const central = concatBytes(centralParts);
+        const end = concatBytes([
+          new Uint8Array([0x50,0x4b,0x05,0x06]), uint16(0), uint16(0),
+          uint16(entries.length), uint16(entries.length), uint32(central.length), uint32(offset), uint16(0)
+        ]);
+        return concatBytes([...localParts, central, end]);
+      }
+      async function exportOzvyxProject() {
+        try {
+          const scriptExtensions = {lua:"lua",javascript:"js",python:"py","rust-wasm":"rs","cpp-wasm":"cpp","go-wasm":"go","kotlin-wasm":"kt"};
+          const entries = [
+            {name:"project.json", data:JSON.stringify({name:project.name,package_id:"com.ozvyx.game",script_language:project.scriptLanguage,format_version:1},null,2)},
+            {name:"scene.json", data:JSON.stringify({entities:project.entities},null,2)},
+            {name:`scripts/main.${scriptExtensions[project.scriptLanguage] || "txt"}`, data:$("#script").value}
+          ];
+          for (const asset of project.assets || []) {
+            if (asset.data) entries.push({name:`assets/${asset.path || asset.name}`, data:new Uint8Array(asset.data)});
+          }
+          const bytes = createStoredZip(entries);
+          const blob = new Blob([bytes], {type:"application/zip"});
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = `${project.name.toLowerCase().replace(/[^a-z0-9]+/g,"-") || "project"}.ozvyx`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+          saveLocal();
+          log(`Exported ${entries.length} files to ${link.download}`);
+          notify("OzvyX project exported");
+        } catch (error) { log(`Project export failed: ${error.message}`, "error"); notify("Could not export project"); }
+      }
+      async function readZipEntries(file) {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const view = new DataView(bytes.buffer);
+        const decoder = new TextDecoder();
+        const entries = {};
+        let offset = 0;
+        while (offset + 30 <= bytes.length && view.getUint32(offset, true) === 0x04034b50) {
+          const method = view.getUint16(offset + 8, true);
+          const compressedSize = view.getUint32(offset + 18, true);
+          const nameLength = view.getUint16(offset + 26, true);
+          const extraLength = view.getUint16(offset + 28, true);
+          const nameStart = offset + 30;
+          const dataStart = nameStart + nameLength + extraLength;
+          const name = decoder.decode(bytes.slice(nameStart, nameStart + nameLength));
+          let data = bytes.slice(dataStart, dataStart + compressedSize);
+          if (method === 8) {
+            if (!("DecompressionStream" in window)) throw new Error("This browser cannot decompress .ozvyx archives");
+            const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+            data = new Uint8Array(await new Response(stream).arrayBuffer());
+          } else if (method !== 0) throw new Error(`Unsupported ZIP compression method ${method}`);
+          entries[name] = data;
+          offset = dataStart + compressedSize;
+        }
+        return entries;
+      }
+      async function loadProject(file) {
+        try {
+          if (file.name.toLowerCase().endsWith(".ozvyx")) {
+            const entries = await readZipEntries(file);
+            const projectEntry = entries["project.json"];
+            const sceneEntry = entries["scene.json"];
+            if (!projectEntry || !sceneEntry) throw new Error("Archive must contain project.json and scene.json");
+            applyImportedProject(JSON.parse(new TextDecoder().decode(projectEntry)), JSON.parse(new TextDecoder().decode(sceneEntry)));
+            const scriptEntry = Object.keys(entries).find((name) => name.startsWith("scripts/"));
+            if (scriptEntry) $("#script").value = new TextDecoder().decode(entries[scriptEntry]);
+            project.assets = Object.keys(entries).filter((name) => name.startsWith("assets/")).map((name) => ({
+              name:name.split("/").pop(), path:name.slice("assets/".length), data:entries[name].buffer
+            }));
+          } else {
+            const data = JSON.parse(await file.text());
+            applyImportedProject(data, data);
+          }
+          saveLocal(); renderAll(); syncLineNumbers(); renderHighlightedCode();
+          $("#start-screen").hidden = true;
+          log(`Loaded ${file.name}`);
+          notify("Project loaded");
+        } catch (error) { log(`Project load failed: ${error.message}`, "error"); notify("Could not load project"); }
+      }
+      function applyImportedProject(data, scene) {
+        if (!Array.isArray(scene.entities)) throw new Error("Missing entities array");
+        commit();
+        project = {
+          name:data.name || "Imported Project",
+          packageId:data.package_id || "com.ozvyx.game",
+          scriptLanguage:data.script_language || data.scriptLanguage || "lua",
+          assets:[],
+          entities:scene.entities.map((item) => ({
+            id:String(item.id || `entity-${Date.now()}-${Math.random()}`),
+            name:String(item.name || "Entity"),
+            kind:["Box","Sphere","Cylinder","Plane","Light","Camera"].includes(item.kind) ? item.kind : "Box",
+            parentId:item.parentId || item.parent_id || null,
+            pos:Array.isArray(item.pos) ? item.pos : item.transform?.pos || [0,.6,0],
+            rot:Array.isArray(item.rot) ? item.rot : item.transform?.rot || [0,0,0],
+            scale:Array.isArray(item.scale) ? item.scale : item.transform?.scale || [1,1,1],
+            components:Array.isArray(item.components) ? item.components.map((component) => typeof component === "string" ? component : component.type || "Mesh") : ["Mesh"]
+          }))
         };
-        reader.onerror = () => log(`Could not read project: ${reader.error?.message || "unknown error"}`, "error");
-        reader.readAsText(file);
+        selectedId = project.entities[0]?.id || null;
+        $("#language").value = project.scriptLanguage;
       }
 
       function showAddMenu() {
@@ -1696,15 +1834,23 @@ end</textarea></div></div>
       function addAssetFiles(files) {
         for (const file of files) {
           const type = file.name.split(".").pop().toLowerCase();
-          if (!["gltf","glb","png","jpg","jpeg","wav","ogg"].includes(type)) {
+          if (!["gltf","glb","png","jpg","jpeg","wav","ogg","wasm"].includes(type)) {
             log(`Unsupported asset type: ${file.name}`, "error");
             continue;
           }
-          const item = document.createElement("div");
-          item.className = "asset-item";
-          item.innerHTML = `<span>${["png","jpg","jpeg"].includes(type) ? "▧" : ["wav","ogg"].includes(type) ? "♫" : "◈"}</span><span>${escapeHtml(file.name)}</span><span>${formatBytes(file.size)}</span>`;
-          $("#asset-list").append(item);
-          log(`Added ${file.name} to the browser preview asset list.`);
+          void file.arrayBuffer().then((data) => {
+            project.assets ||= [];
+            const path = `assets/${file.name}`;
+            project.assets = project.assets.filter((asset) => (asset.path || asset.name) !== file.name);
+            project.assets.push({name:file.name, path:file.name, kind:type === "wasm" ? "Wasm" : ["png","jpg","jpeg"].includes(type) ? "Texture" : ["wav","ogg"].includes(type) ? "Audio" : "Gltf", size:file.size, data});
+            const item = document.createElement("div");
+            item.className = "asset-item";
+            item.innerHTML = `<span>${["png","jpg","jpeg"].includes(type) ? "▧" : ["wav","ogg"].includes(type) ? "♫" : "◈"}</span><span>${escapeHtml(file.name)}</span><span>${formatBytes(file.size)}</span>`;
+            $("#asset-list").append(item);
+            saveLocal();
+            log(`Imported ${file.name} (${formatBytes(file.size)})`);
+            notify("Asset imported");
+          }).catch((error) => log(`Asset import failed: ${file.name}: ${error.message}`, "error"));
         }
       }
 
@@ -1717,17 +1863,17 @@ end</textarea></div></div>
 
       function renderHighlightedCode() {
         const code = $("#script").value;
-        const tokenPattern = /--[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b(?:local|function|return|end|if|then|else|elseif|for|while|do|break|repeat|until|and|or|not|in)\b|\b(?:true|false|nil)\b|\b(?:ozvyx|scene|input|physics|audio|time|events)\b/g;
+        const tokenPattern = /(?:\/\/|--)[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b(?:local|function|fun|def|return|end|if|then|else|elseif|for|while|do|break|repeat|until|and|or|not|in|let|const|var|class|public|private|fun|val|when|import)\b|\b(?:true|false|nil|null|None)\b|\b(?:ozvyx|scene|input|physics|audio|time|events)\b/g;
         let output = "";
         let cursor = 0;
         for (const match of code.matchAll(tokenPattern)) {
           const token = match[0];
           const start = match.index;
           output += escapeHtml(code.slice(cursor, start));
-          const className = token.startsWith("--") ? "syntax-comment"
+          const className = token.startsWith("--") || token.startsWith("//") || token.startsWith("/*") ? "syntax-comment"
             : token.startsWith('"') || token.startsWith("'") ? "syntax-string"
             : /^\d/.test(token) ? "syntax-number"
-            : /^(?:true|false|nil)$/.test(token) ? "syntax-literal"
+            : /^(?:true|false|nil|null|None)$/.test(token) ? "syntax-literal"
             : /^(?:ozvyx|scene|input|physics|audio|time|events)$/.test(token) ? "syntax-api"
             : "syntax-keyword";
           output += `<span class="${className}">${escapeHtml(token)}</span>`;
@@ -1800,7 +1946,18 @@ end</textarea></div></div>
           const stored = localStorage.getItem("ozvyx-preview-project");
           if (!stored) return;
           const candidate = JSON.parse(stored);
-          if (candidate && Array.isArray(candidate.entities)) project = candidate;
+          if (candidate && Array.isArray(candidate.entities)) {
+            candidate.assets = (candidate.assets || []).map((asset) => {
+              if (asset.base64) {
+                const binary = atob(asset.base64);
+                const bytes = new Uint8Array(binary.length);
+                for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+                return {...asset, data:bytes.buffer};
+              }
+              return asset;
+            });
+            project = candidate;
+          }
         } catch (error) { log(`Autosave restore failed: ${error.message}`, "warn"); }
       }
 
@@ -1808,6 +1965,20 @@ end</textarea></div></div>
         createEntity(button.dataset.create);
         $("#add-menu").style.display = "none";
       }));
+      $("#language").addEventListener("change", (event) => {
+        commit();
+        project.scriptLanguage = event.target.value;
+        project.assets ||= [];
+        const labels = {
+          lua:"Lua", javascript:"JavaScript", python:"Python", "rust-wasm":"Rust WASM",
+          "cpp-wasm":"C++ WASM", "go-wasm":"Go WASM", "kotlin-wasm":"Kotlin WASM"
+        };
+        $(".editor-meta").textContent = `${labels[project.scriptLanguage]} · UTF-8`;
+        saveLocal();
+        log(`Project script language changed to ${labels[project.scriptLanguage]}.`);
+        notify(`${labels[project.scriptLanguage]} selected`);
+        renderHighlightedCode();
+      });
       document.querySelectorAll(".tool").forEach((button) => button.addEventListener("click", () => setTool(button.dataset.tool)));
       $("#add-entity").addEventListener("click", showAddMenu);
       $("#delete-entity").addEventListener("click", deleteSelected);
@@ -1829,6 +2000,7 @@ end</textarea></div></div>
       $("#redo").addEventListener("click", redo);
       $("#save").addEventListener("click", saveProject);
       $("#load").addEventListener("click", () => $("#project-file").click());
+      $("#export").addEventListener("click", exportOzvyxProject);
       $("#start-open").addEventListener("click", () => $("#project-file").click());
       $("#start-continue").addEventListener("click", () => {
         $("#start-screen").hidden = true;
@@ -1855,7 +2027,9 @@ end</textarea></div></div>
         if (!button) return;
         commit();
         project = templateProject(button.dataset.template);
+        project.assets ||= [];
         selectedId = project.entities[0]?.id || null;
+        $("#language").value = project.scriptLanguage || "lua";
         if (button.dataset.template === "tutorial") {
           const tutorial = project.entities.find((item) => item.name === "Moving Cube");
           if (tutorial) $("#script").value = 'function update(dt)\n  local x, y, z = ozvyx.scene.get_position("moving-cube")\n  if ozvyx.input.key_down("d") then ozvyx.scene.move("moving-cube", x + dt * 2, y, z) end\nend';
@@ -2020,6 +2194,12 @@ end</textarea></div></div>
 
       initializeRenderer();
       restoreLocal();
+      if (project.assets) {
+        project.assets = project.assets.map((asset) => ({...asset, data: asset.data instanceof ArrayBuffer ? asset.data : undefined}));
+      } else {
+        project.assets = [];
+      }
+      $("#language").value = project.scriptLanguage || "lua";
       if (!project.entities.some((item) => item.id === selectedId)) selectedId = project.entities[0]?.id || null;
       renderAll();
       installPanelSplitters();
